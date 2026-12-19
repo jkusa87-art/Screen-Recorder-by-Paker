@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Registratore dello schermo by Paker</string>
+    <string name="no_app">Nessuna app può aprirlo</string>
+    <string name="n_channel">Registrazione dello schermo</string>
+    <string name="n_starting">Preparazione…</string>
+    <string name="n_count" formatted="true">Inizio tra %d…</string>
+    <string name="n_rec">Registrazione</string>
+    <string name="n_paused">In pausa</string>
+    <string name="n_saving">Salvataggio della registrazione…</string>
+    <string name="n_pause">Pausa</string>
+    <string name="n_resume">Riprendi</string>
+    <string name="n_stop">Ferma</string>
+</resources>

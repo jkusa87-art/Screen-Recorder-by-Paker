@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ekran Kaydedici by Paker</string>
+    <string name="no_app">Bunu açabilecek uygulama yok</string>
+    <string name="n_channel">Ekran kaydı</string>
+    <string name="n_starting">Hazırlanıyor…</string>
+    <string name="n_count" formatted="true">%d sn sonra başlıyor…</string>
+    <string name="n_rec">Kaydediliyor</string>
+    <string name="n_paused">Duraklatıldı</string>
+    <string name="n_saving">Kayıt kaydediliyor…</string>
+    <string name="n_pause">Duraklat</string>
+    <string name="n_resume">Devam et</string>
+    <string name="n_stop">Durdur</string>
+</resources>

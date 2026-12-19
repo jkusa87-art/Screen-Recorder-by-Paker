@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Schermrecorder by Paker</string>
+    <string name="no_app">Geen app kan dit openen</string>
+    <string name="n_channel">Schermopname</string>
+    <string name="n_starting">Voorbereiden…</string>
+    <string name="n_count" formatted="true">Start over %d…</string>
+    <string name="n_rec">Opnemen</string>
+    <string name="n_paused">Gepauzeerd</string>
+    <string name="n_saving">Opname opslaan…</string>
+    <string name="n_pause">Pauze</string>
+    <string name="n_resume">Hervatten</string>
+    <string name="n_stop">Stoppen</string>
+</resources>

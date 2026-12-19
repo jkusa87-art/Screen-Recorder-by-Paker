@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Screen Recorder by Paker</string>
+    <string name="no_app">No app can open this</string>
+    <string name="n_channel">Screen recording</string>
+    <string name="n_starting">Getting ready…</string>
+    <string name="n_count" formatted="true">Starting in %d…</string>
+    <string name="n_rec">Recording</string>
+    <string name="n_paused">Paused</string>
+    <string name="n_saving">Saving the recording…</string>
+    <string name="n_pause">Pause</string>
+    <string name="n_resume">Resume</string>
+    <string name="n_stop">Stop</string>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">屏幕录制 by Paker</string>
+    <string name="no_app">没有可打开此内容的应用</string>
+    <string name="n_channel">屏幕录制</string>
+    <string name="n_starting">正在准备…</string>
+    <string name="n_count" formatted="true">%d 秒后开始…</string>
+    <string name="n_rec">正在录制</string>
+    <string name="n_paused">已暂停</string>
+    <string name="n_saving">正在保存录制…</string>
+    <string name="n_pause">暂停</string>
+    <string name="n_resume">继续</string>
+    <string name="n_stop">停止</string>
+</resources>

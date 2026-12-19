@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Bildschirmrekorder by Paker</string>
+    <string name="no_app">Keine App kann das öffnen</string>
+    <string name="n_channel">Bildschirmaufnahme</string>
+    <string name="n_starting">Vorbereitung…</string>
+    <string name="n_count" formatted="true">Start in %d…</string>
+    <string name="n_rec">Aufnahme</string>
+    <string name="n_paused">Pausiert</string>
+    <string name="n_saving">Aufnahme wird gespeichert…</string>
+    <string name="n_pause">Pause</string>
+    <string name="n_resume">Fortsetzen</string>
+    <string name="n_stop">Stopp</string>
+</resources>
