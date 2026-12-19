@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Grabador de pantalla by Paker</string>
+    <string name="no_app">Ninguna aplicación puede abrir esto</string>
+    <string name="n_channel">Grabación de pantalla</string>
+    <string name="n_starting">Preparando…</string>
+    <string name="n_count" formatted="true">Empieza en %d…</string>
+    <string name="n_rec">Grabando</string>
+    <string name="n_paused">En pausa</string>
+    <string name="n_saving">Guardando la grabación…</string>
+    <string name="n_pause">Pausa</string>
+    <string name="n_resume">Reanudar</string>
+    <string name="n_stop">Detener</string>
+</resources>

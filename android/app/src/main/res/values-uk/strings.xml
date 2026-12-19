@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Запис екрана by Paker</string>
+    <string name="no_app">Немає програми, що це відкриє</string>
+    <string name="n_channel">Запис екрана</string>
+    <string name="n_starting">Підготовка…</string>
+    <string name="n_count" formatted="true">Старт через %d…</string>
+    <string name="n_rec">Запис</string>
+    <string name="n_paused">Призупинено</string>
+    <string name="n_saving">Збереження запису…</string>
+    <string name="n_pause">Пауза</string>
+    <string name="n_resume">Продовжити</string>
+    <string name="n_stop">Зупинити</string>
+</resources>

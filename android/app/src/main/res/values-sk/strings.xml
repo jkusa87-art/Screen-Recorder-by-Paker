@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Nahrávanie obrazovky by Paker</string>
+    <string name="no_app">Žiadna aplikácia to neotvorí</string>
+    <string name="n_channel">Nahrávanie obrazovky</string>
+    <string name="n_starting">Príprava…</string>
+    <string name="n_count" formatted="true">Štart o %d…</string>
+    <string name="n_rec">Nahrávanie</string>
+    <string name="n_paused">Pozastavené</string>
+    <string name="n_saving">Ukladanie nahrávky…</string>
+    <string name="n_pause">Pauza</string>
+    <string name="n_resume">Pokračovať</string>
+    <string name="n_stop">Zastaviť</string>
+</resources>

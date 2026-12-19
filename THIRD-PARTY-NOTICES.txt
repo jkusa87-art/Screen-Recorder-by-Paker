@@ -1,0 +1,6 @@
+Nagrywanie ekranu by Paker – biblioteki obce / third-party components
+
+Electron — MIT License — Copyright (c) Electron contributors; Copyright (c) 2013-2020 GitHub Inc. — https://www.electronjs.org/
+Chromium — BSD-style licenses — https://www.chromium.org/
+AndroidX (core, webkit) — Apache License 2.0 — https://developer.android.com/jetpack/androidx
+gifenc (zapis GIF) — MIT License — Copyright (c) 2021 Matt DesLauriers — https://github.com/mattdesl/gifenc

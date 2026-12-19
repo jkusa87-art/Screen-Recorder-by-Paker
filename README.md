@@ -1,0 +1,36 @@
+# Nagrywanie ekranu by Paker
+
+**Nagra ekran z dźwiękiem i kamerką** — darmowy zamiennik **OBS, Bandicam i ShareX** z rodziny programów Paker dla **Windows, Androida, Linuxa, macOS i przeglądarki**. Bez konta, bez znaku wodnego i bez limitu czasu; nagrania zostają na Twoim urządzeniu. [English](README.en.md)
+
+## Co potrafi
+
+- **Co nagrywa**: cały ekran (także wybrany monitor), **wybrane okno**, **zaznaczony obszar**, samą **kamerkę** albo **sam dźwięk**.
+- **Dźwięk**: **dźwięk systemu** (to, co słychać z głośników) i **mikrofon** — razem albo osobno, z regulacją głośności, miernikami poziomu i redukcją szumów i echa. Mikrofon można wyciszyć w trakcie nagrywania.
+- **Kamerka na nagraniu**: okrągła albo prostokątna, w wybranym rogu i rozmiarze.
+- **Sterowanie**: odliczanie 3-2-1, **pauza i wznowienie**, automatyczne zatrzymanie po zadanym czasie, **mały pasek sterowania**, którego nie widać na nagraniu, i **skróty globalne** (Ctrl+Alt+R start/stop, Ctrl+Alt+P pauza, Ctrl+Alt+S zrzut, Ctrl+Alt+D rysowanie).
+- **Rysowanie po ekranie** w trakcie nagrywania: pióro, zakreślacz, strzałka, prostokąt, elipsa, wybór koloru; **podświetlanie kursora**.
+- **Jakość**: rozdzielczość od 480p do 4K, 15/24/30/60 kl./s, cztery poziomy jakości, zapis do **MP4** albo **WebM** (z poprawnym czasem trwania).
+- **Nagrywanie z harmonogramu**: start o wybranej godzinie na zadany czas.
+- **Po nagraniu**: lista ostatnich nagrań z miniaturami (3 + „Pokaż więcej”), odtwarzanie, **przycinanie**, **zapis jako GIF**, zmiana nazwy, usuwanie, pokaż w folderze.
+- **Zrzut ekranu** (cały ekran, okno albo obszar) — zapis PNG i kopia do schowka.
+- **Android**: nagrywanie ekranu telefonu z **dźwiękiem z telefonu** (Android 10+) i/lub **mikrofonem**, pauza i przyciski w powiadomieniu, przycinanie bez ponownego kodowania, GIF, udostępnianie; nagrania w Filmy/Paker.
+- Standard Paker: 14 języków, motyw jak w systemie / jasny / ciemny, animowana ikona, okno bez przewijania, pasek programów Paker na dole.
+
+## Pobieranie
+
+Najnowsza wersja: **[Releases](https://github.com/jkusa87-art/Screen-Recorder-by-Paker/releases/latest)** · w przeglądarce: **[jkusa87-art.github.io/Screen-Recorder-by-Paker](https://jkusa87-art.github.io/Screen-Recorder-by-Paker/)**
+
+| System | Plik |
+|---|---|
+| Windows 10/11 (64-bit) | `Recorder-Windows.exe` |
+| Android 7+ | `Recorder-Android.apk` |
+| Linux | `Recorder-Linux.AppImage` |
+| macOS (Apple Silicon / Intel) | `Recorder-macOS-AppleSilicon.dmg` / `Recorder-macOS-Intel.dmg` |
+
+Program jest też w **Menedżerze Paker** i na stronie [jkusa87-art.github.io](https://jkusa87-art.github.io/).
+
+Uwagi: na Linuksie nie ma dźwięku systemu; w przeglądarce dźwięk systemu trzeba zaznaczyć w oknie udostępniania, a przeglądarki na telefonach nie pozwalają nagrywać ekranu (użyj aplikacji na Androida).
+
+## Licencja
+
+Copyright © 2026 jkusa87-art. GNU GPL v3 — zob. `LICENSE.txt`.

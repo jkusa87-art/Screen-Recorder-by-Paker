@@ -1,0 +1,36 @@
+{
+  "name": "screen-recorder-by-paker",
+  "version": "1.0.0",
+  "description": "Nagrywanie ekranu by Paker — darmowy program do nagrywania ekranu z dźwiękiem, kamerką i rysowaniem",
+  "main": "main.js",
+  "author": "jkusa87-art",
+  "license": "GPL-3.0",
+  "homepage": "https://github.com/jkusa87-art/Screen-Recorder-by-Paker",
+  "scripts": {
+    "start": "node sync.js && electron .",
+    "sync": "node sync.js",
+    "dist": "node sync.js && electron-builder --linux AppImage",
+    "dist:win": "node sync.js && electron-builder --win dir",
+    "dist:mac": "node sync.js && electron-builder --mac dmg --arm64 --x64"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "io.github.jkusa87art.recorder",
+    "productName": "Screen Recorder by Paker",
+    "executableName": "Screen Recorder by Paker",
+    "files": ["main.js", "preload.js", "overlay-preload.js", "app/**/*", "icon.png"],
+    "win": { "target": "dir", "icon": "build/icon.ico" },
+    "linux": { "target": ["AppImage"], "icon": "icon.png", "category": "AudioVideo", "artifactName": "Recorder-Linux.${ext}" },
+    "mac": {
+      "target": ["dmg"], "icon": "icon.png", "category": "public.app-category.video", "artifactName": "Recorder-macOS-${arch}.${ext}",
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "Nagrywanie dźwięku z mikrofonu / Recording sound from the microphone",
+        "NSCameraUsageDescription": "Kamerka na nagraniu / Webcam in the recording"
+      }
+    }
+  },
+  "repository": { "type": "git", "url": "https://github.com/jkusa87-art/Screen-Recorder-by-Paker.git" }
+}

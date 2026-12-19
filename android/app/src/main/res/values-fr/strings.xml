@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Enregistreur d\'écran by Paker</string>
+    <string name="no_app">Aucune application ne peut ouvrir ceci</string>
+    <string name="n_channel">Enregistrement d’écran</string>
+    <string name="n_starting">Préparation…</string>
+    <string name="n_count" formatted="true">Début dans %d…</string>
+    <string name="n_rec">Enregistrement</string>
+    <string name="n_paused">En pause</string>
+    <string name="n_saving">Enregistrement du fichier…</string>
+    <string name="n_pause">Pause</string>
+    <string name="n_resume">Reprendre</string>
+    <string name="n_stop">Arrêter</string>
+</resources>

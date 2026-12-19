@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Gravador de Ecrã by Paker</string>
+    <string name="no_app">Nenhuma app pode abrir isto</string>
+    <string name="n_channel">Gravação de ecrã</string>
+    <string name="n_starting">A preparar…</string>
+    <string name="n_count" formatted="true">Começa em %d…</string>
+    <string name="n_rec">A gravar</string>
+    <string name="n_paused">Em pausa</string>
+    <string name="n_saving">A guardar a gravação…</string>
+    <string name="n_pause">Pausa</string>
+    <string name="n_resume">Retomar</string>
+    <string name="n_stop">Parar</string>
+</resources>

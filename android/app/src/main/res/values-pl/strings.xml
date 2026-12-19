@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Nagrywanie ekranu by Paker</string>
+    <string name="no_app">Brak aplikacji, która to otworzy</string>
+    <string name="n_channel">Nagrywanie ekranu</string>
+    <string name="n_starting">Przygotowanie…</string>
+    <string name="n_count" formatted="true">Start za %d…</string>
+    <string name="n_rec">Nagrywanie</string>
+    <string name="n_paused">Wstrzymano</string>
+    <string name="n_saving">Zapisywanie nagrania…</string>
+    <string name="n_pause">Pauza</string>
+    <string name="n_resume">Wznów</string>
+    <string name="n_stop">Zatrzymaj</string>
+</resources>
