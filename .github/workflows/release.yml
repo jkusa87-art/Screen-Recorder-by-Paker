@@ -1,160 +1,333 @@
-name: Release
+name: Build and verify Screen Recorder
+
 on:
   push:
-    tags: ['v*']
-    branches: ['test-*', 'wydaj-*']
+    branches: ['test-*', 'wydaj-v*']
+  pull_request:
   workflow_dispatch:
-    inputs:
-      tag:
-        description: 'Tag wydania, do którego dołączyć pliki'
-        default: 'v1.0.0'
+
 permissions:
-  contents: write
+  contents: read
+
 jobs:
-  android:
+  version:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      release: ${{ steps.version.outputs.release }}
     steps:
-      - name: Znacznik wydania
-        shell: bash
-        run: |
-          T="${{ inputs.tag || github.ref_name }}"; T="${T#wydaj-}"
-          echo "TAG=$T" >> "$GITHUB_ENV"
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: '17' }
-      - name: Licencje Android SDK
-        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
-      - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: '8.11.1' }
-      - name: Pliki wspólne
-        run: ./sync.sh
-      - name: Build APK (podpis kluczem paker)
-        env:
-          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          PAKER_KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          TAG: ${{ env.TAG }}
-        run: |
-          V="${TAG#v}"
-          case "$V" in [0-9]*) ;; *) V="1.0.0";; esac
-          IFS=. read -r MA MI PA <<< "$V"
-          cd android
-          if [ -n "$KS" ]; then
-            echo "$KS" | base64 -d > "$RUNNER_TEMP/paker.keystore"
-            export PAKER_KS_FILE="$RUNNER_TEMP/paker.keystore"
-          else
-            echo "::warning::Brak sekretu ANDROID_KEYSTORE_BASE64 – APK podpisany kluczem testowym"
-          fi
-          gradle assembleRelease --no-daemon -PverName="$V" -PverCode="$((MA*10000 + MI*100 + ${PA:-0}))"
-          rm -f "$RUNNER_TEMP/paker.keystore"
-      - name: Rename
-        run: cp android/app/build/outputs/apk/release/app-release.apk Recorder-Android.apk
-      - uses: softprops/action-gh-release@v2
-        if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch' || startsWith(github.ref_name, 'wydaj-')
-        with:
-          tag_name: ${{ env.TAG }}
-          files: Recorder-Android.apk
-      - uses: actions/upload-artifact@v4
-        with: { name: apk, path: Recorder-Android.apk }
-  desktop-linux:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Znacznik wydania
-        shell: bash
-        run: |
-          T="${{ inputs.tag || github.ref_name }}"; T="${T#wydaj-}"
-          echo "TAG=$T" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - name: Testy
-        run: node tests/test.js
-      - name: Wersja z tagu wydania
-        shell: bash
-        working-directory: desktop
+      - name: Testy programu i kontraktu wydania
         run: |
-          V="${TAG#v}"
-          case "$V" in [0-9]*) npm version "$V" --no-git-tag-version --allow-same-version ;; esac
-      - name: Build AppImage
+          node tests/test.js
+          python3 scripts/release_contract.py project
+          python3 -m unittest discover -s tests -p "test_*.py"
+      - name: Ustal wersję
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(python3 scripts/release_contract.py project)
+          release=false
+          if [[ "$GITHUB_REF" == refs/heads/wydaj-v* ]]; then
+            [[ "$GITHUB_REF_NAME" == "wydaj-v$version" ]]
+            release=true
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "release=$release" >> "$GITHUB_OUTPUT"
+
+  android:
+    needs: version
+    runs-on: ubuntu-latest
+    outputs:
+      previous: ${{ steps.verify.outputs.previous }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - name: Android SDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.11.1' }
+      - name: Audyt certyfikatu publicznego APK 1.0.0
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir baseline reference
+          gh release download v1.0.0 --repo "$GITHUB_REPOSITORY" \
+            --pattern Recorder-Android.apk --dir baseline
+          gh release download v0.6.14 --repo jkusa87-art/Battery-Info-by-Paker \
+            --pattern BatteryInfo-Android.apk --dir reference
+          apksigner=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -1)
+          cert() {
+            "$apksigner" verify --print-certs "$1" |
+              sed -nE '/certificate SHA-256 digest:/ {s/.*certificate SHA-256 digest:[[:space:]]*//;p}' |
+              sort -u
+          }
+          stable_cert=$(cert baseline/Recorder-Android.apk)
+          family_cert=$(cert reference/BatteryInfo-Android.apk)
+          [[ -n "$stable_cert" && -n "$family_cert" ]]
+          echo "Screen Recorder 1.0.0 certificate SHA-256: $stable_cert"
+          echo "Paker family certificate SHA-256: $family_cert"
+          if [[ "$stable_cert" == "$family_cert" ]]; then
+            echo "Stabilne APK korzysta z certyfikatu rodziny Paker."
+          else
+            echo "::warning::Stabilne APK nie korzysta z certyfikatu rodziny Paker."
+          fi
+      - name: Przygotuj produkcyjny klucz
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ -n "$KS" && -n "$PASS" ]] || {
+            echo "::error::Brak produkcyjnego klucza APK — artefakt dystrybucyjny nie zostanie zbudowany."
+            exit 1
+          }
+          umask 077
+          printf '%s' "$KS" | base64 -d > "$RUNNER_TEMP/paker.keystore"
+          echo "PAKER_KS_FILE=$RUNNER_TEMP/paker.keystore" >> "$GITHUB_ENV"
+          echo "PAKER_KS_PASS=$PASS" >> "$GITHUB_ENV"
+      - name: Pliki wspólne
+        run: ./sync.sh
+      - name: Zbuduj podpisany APK
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          code=$(python3 scripts/release_contract.py code "$VERSION")
+          echo "APP_VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "APP_VERSION_CODE=$code" >> "$GITHUB_ENV"
+          cd android
+          gradle assembleRelease --no-daemon -PverName="$VERSION" -PverCode="$code"
+          cp app/build/outputs/apk/release/app-release.apk ../Recorder-Android-Paker.apk
+      - name: Zweryfikuj pakiet, podpis i zgodność aktualizacji
+        id: verify
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk=Recorder-Android-Paker.apk
+          apksigner=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -1)
+          aapt="$(dirname "$apksigner")/aapt"
+          "$apksigner" verify --verbose "$apk"
+          badging=$("$aapt" dump badging "$apk")
+          first="${badging%%$'\n'*}"
+          [[ "$first" == *"name='io.github.jkusa87art.recorder.pakersoft'"* ]]
+          [[ "$first" == *"versionCode='$APP_VERSION_CODE'"* ]]
+          [[ "$first" == *"versionName='$APP_VERSION'"* ]]
+
+          previous=$(gh release view --json tagName --jq .tagName)
+          [[ "$previous" != "v$APP_VERSION" ]]
+          echo "previous=$previous" >> "$GITHUB_OUTPUT"
+          mkdir previous
+          previous_asset=Recorder-Android-Paker.apk
+          if [[ "$previous" == v1.0.0 ]]; then
+            previous_asset=Recorder-Android.apk
+          fi
+          gh release download "$previous" --pattern "$previous_asset" --dir previous
+
+          cert() {
+            "$apksigner" verify --print-certs "$1" |
+              sed -nE '/certificate SHA-256 digest:/ {s/.*certificate SHA-256 digest:[[:space:]]*//;p}' |
+              sort -u
+          }
+          old_cert=$(cert "previous/$previous_asset")
+          new_cert=$(cert "$apk")
+          old_badging=$("$aapt" dump badging "previous/$previous_asset")
+          old_pkg=$(sed -n "s/^package: name='\([^']*\)'.*/\1/p" <<< "$old_badging")
+          old_code=$(sed -n "s/^package:.*versionCode='\([0-9]*\)'.*/\1/p" <<< "$old_badging")
+          python3 scripts/release_contract.py android "$previous" "$old_pkg" "$old_cert" "$old_code" \
+            io.github.jkusa87art.recorder.pakersoft "$new_cert" "$APP_VERSION_CODE"
+          echo "Certyfikat produkcyjny i kontrakt migracji/aktualizacji poprawne."
+          echo "versionCode: $old_code -> $APP_VERSION_CODE"
+      - name: Test równoległej instalacji Android (emulator)
+        shell: bash
+        env:
+          PREVIOUS: ${{ steps.verify.outputs.previous }}
+        run: |
+          set -euo pipefail
+          test -e /dev/kvm
+          sudo chmod a+rw /dev/kvm
+          image='system-images;android-35;google_apis;x86_64'
+          sdkroot="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          sdkmanager=$(find "$sdkroot/cmdline-tools" -type f -name sdkmanager | sort -V | tail -1)
+          test -x "$sdkmanager"
+          avdmanager="$(dirname "$sdkmanager")/avdmanager"
+          export ANDROID_HOME="$sdkroot" ANDROID_SDK_ROOT="$sdkroot"
+          export PATH="$sdkroot/platform-tools:$sdkroot/emulator:$(dirname "$sdkmanager"):$PATH"
+          timeout 420 "$sdkmanager" --install 'emulator' 'platform-tools' "$image"
+          export ANDROID_USER_HOME="$HOME/.android"
+          export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | timeout 90 "$avdmanager" create avd --force --device pixel_2 --name paker-recorder --package "$image"
+          if [[ ! -s "$ANDROID_AVD_HOME/paker-recorder.ini" ]]; then
+            avdini=$(find "$HOME" "$RUNNER_TEMP" -name paker-recorder.ini -type f -print -quit)
+            test -n "$avdini"
+            export ANDROID_AVD_HOME="$(dirname "$avdini")"
+          fi
+          "$sdkroot/emulator/emulator" -list-avds | grep -Fx paker-recorder
+          adb start-server
+          nohup "$sdkroot/emulator/emulator" -avd paker-recorder -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect -no-metrics -accel on </dev/null > emulator.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          sleep 6
+          kill -0 "$pid" || { tail -80 emulator.log; exit 1; }
+          timeout 300 adb wait-for-device
+          timeout 300 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 5; done'
+          adb shell input keyevent 82
+          adb shell settings put global device_provisioned 1
+          adb shell settings put secure user_setup_complete 1
+          adb install baseline/Recorder-Android.apk
+          if [[ "$PREVIOUS" != v1.0.0 ]]; then
+            adb install previous/Recorder-Android-Paker.apk
+          fi
+          adb install -r Recorder-Android-Paker.apk
+          adb shell pm path io.github.jkusa87art.recorder | grep '^package:'
+          adb shell pm path io.github.jkusa87art.recorder.pakersoft | grep '^package:'
+          adb shell am start -W -n io.github.jkusa87art.recorder.pakersoft/io.github.jkusa87art.recorder.MainActivity | tee launch.txt
+          grep -F 'Status: ok' launch.txt
+          adb shell pidof io.github.jkusa87art.recorder.pakersoft
+          echo 'PASS: both packages remain installed; new activity launches.'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: recorder-android
+          path: Recorder-Android-Paker.apk
+          if-no-files-found: error
+      - name: Usuń klucz roboczy
+        if: always()
+        run: rm -f "$RUNNER_TEMP/paker.keystore"
+
+  linux:
+    needs: version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Zbuduj AppImage
         working-directory: desktop
         run: |
           npm install
           npm run dist -- --publish never
-      - uses: softprops/action-gh-release@v2
-        if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch' || startsWith(github.ref_name, 'wydaj-')
+      - uses: actions/upload-artifact@v4
         with:
-          tag_name: ${{ env.TAG }}
-          files: desktop/dist/Recorder-Linux.AppImage
-  desktop-windows:
+          name: recorder-linux
+          path: desktop/dist/Recorder-Linux.AppImage
+          if-no-files-found: error
+
+  windows:
+    needs: version
     runs-on: windows-latest
     steps:
-      - name: Znacznik wydania
-        shell: bash
-        run: |
-          T="${{ inputs.tag || github.ref_name }}"; T="${T#wydaj-}"
-          echo "TAG=$T" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - name: Wersja z tagu wydania
-        shell: bash
-        working-directory: desktop
-        run: |
-          V="${TAG#v}"
-          case "$V" in [0-9]*) npm version "$V" --no-git-tag-version --allow-same-version ;; esac
-      - name: Build app folder
+      - name: Zbuduj aplikację
         working-directory: desktop
         run: |
           npm install
           npm run dist:win -- --publish never
-      - name: Build installer (NSIS)
+      - name: Zbuduj instalator NSIS
         shell: pwsh
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
         run: |
-          if (-not (Test-Path "C:\Program Files (x86)\NSIS\makensis.exe")) { choco install nsis -y --no-progress }
-          $v = node -p "require('./desktop/package.json').version"
+          if (-not (Test-Path "C:\Program Files (x86)\NSIS\makensis.exe")) {
+            choco install nsis -y --no-progress
+          }
           Push-Location desktop\installer
-          & "C:\Program Files (x86)\NSIS\makensis.exe" /DVERSION=$v /DSRCDIR=..\dist\win-unpacked recorder.nsi
+          & "C:\Program Files (x86)\NSIS\makensis.exe" /DVERSION=$env:VERSION /DSRCDIR=..\dist\win-unpacked recorder.nsi
           if ($LASTEXITCODE -ne 0) { throw "makensis failed" }
           Pop-Location
-          Copy-Item "desktop\installer\Recorder-Setup-$v.exe" Recorder-Windows.exe
-          Copy-Item "desktop\installer\Recorder-Setup-$v.exe" "Recorder-Setup-$v.exe"
+          Copy-Item "desktop\installer\Recorder-Setup-$env:VERSION.exe" Recorder-Windows.exe
+          Copy-Item "desktop\installer\Recorder-Setup-$env:VERSION.exe" "Recorder-Setup-$env:VERSION.exe"
       - uses: actions/upload-artifact@v4
-        with: { name: windows-installer, path: Recorder-Windows.exe }
-      - uses: softprops/action-gh-release@v2
-        if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch' || startsWith(github.ref_name, 'wydaj-')
         with:
-          tag_name: ${{ env.TAG }}
-          files: |
+          name: recorder-windows
+          path: |
             Recorder-Windows.exe
-            Recorder-Setup-*.exe
-  desktop-mac:
+            Recorder-Setup-${{ needs.version.outputs.version }}.exe
+          if-no-files-found: error
+
+  macos:
+    needs: version
     runs-on: macos-latest
     steps:
-      - name: Znacznik wydania
-        shell: bash
-        run: |
-          T="${{ inputs.tag || github.ref_name }}"; T="${T#wydaj-}"
-          echo "TAG=$T" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - name: Wersja z tagu wydania
-        shell: bash
+      - name: Zbuduj DMG dla Apple Silicon i Intel
         working-directory: desktop
-        run: |
-          V="${TAG#v}"
-          case "$V" in [0-9]*) npm version "$V" --no-git-tag-version --allow-same-version ;; esac
-      - name: Build DMG (Apple Silicon i Intel)
-        working-directory: desktop
-        env: { CSC_IDENTITY_AUTO_DISCOVERY: 'false' }
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
         run: |
           npm install
           npm run dist:mac -- --publish never
           mv dist/Recorder-macOS-arm64.dmg ../Recorder-macOS-AppleSilicon.dmg
           mv dist/Recorder-macOS-x64.dmg ../Recorder-macOS-Intel.dmg
-      - uses: softprops/action-gh-release@v2
-        if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch' || startsWith(github.ref_name, 'wydaj-')
+      - uses: actions/upload-artifact@v4
         with:
-          tag_name: ${{ env.TAG }}
-          files: |
+          name: recorder-macos
+          path: |
             Recorder-macOS-AppleSilicon.dmg
             Recorder-macOS-Intel.dmg
+          if-no-files-found: error
+
+  publish:
+    needs: [version, android, linux, windows, macos]
+    if: needs.version.outputs.release == 'true' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Opublikuj atomowo kompletny zestaw
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
+          PREVIOUS: ${{ needs.android.outputs.previous }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="v$VERSION"
+          [[ "$GITHUB_REF_NAME" == "wydaj-v$VERSION" ]]
+          main_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          [[ "$main_sha" == "$GITHUB_SHA" ]]
+          [[ "$(gh release view --json tagName --jq .tagName)" == "$PREVIOUS" ]]
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "::error::Wydanie $tag już istnieje — niczego nie nadpisuję."
+            exit 1
+          fi
+          existing=$(git ls-remote origin "refs/tags/$tag^{}" | cut -f1)
+          if [[ -z "$existing" ]]; then existing=$(git ls-remote origin "refs/tags/$tag" | cut -f1); fi
+          [[ -z "$existing" || "$existing" == "$GITHUB_SHA" ]]
+
+          python3 scripts/release_contract.py local dist "$VERSION"
+          (cd dist && sha256sum             Recorder-Android-Paker.apk             Recorder-Linux.AppImage             Recorder-macOS-AppleSilicon.dmg             Recorder-macOS-Intel.dmg             "Recorder-Setup-$VERSION.exe"             Recorder-Windows.exe > SHA256SUMS.txt)
+
+          gh release create "$tag" --target "$GITHUB_SHA" --draft             --title "Screen Recorder by Paker $tag" --notes-file RELEASE.md dist/*
+          gh release view "$tag" --json isDraft,assets > release.json
+          python3 scripts/release_contract.py draft dist release.json "$VERSION"
+
+          mkdir verified
+          gh release download "$tag" --dir verified
+          diff -qr dist verified
+          (cd verified && sha256sum --check SHA256SUMS.txt)
+          [[ "$(gh release view --json tagName --jq .tagName)" == "$PREVIOUS" ]]
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" == "$GITHUB_SHA" ]]
+          gh release edit "$tag" --draft=false --latest

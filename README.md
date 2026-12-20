@@ -23,13 +23,22 @@ Najnowsza wersja: **[Releases](https://github.com/jkusa87-art/Screen-Recorder-by
 | System | Plik |
 |---|---|
 | Windows 10/11 (64-bit) | `Recorder-Windows.exe` |
-| Android 7+ | `Recorder-Android.apk` |
+| Android 7+ | `Recorder-Android-Paker.apk` |
 | Linux | `Recorder-Linux.AppImage` |
 | macOS (Apple Silicon / Intel) | `Recorder-macOS-AppleSilicon.dmg` / `Recorder-macOS-Intel.dmg` |
 
 Program jest też w **Menedżerze Paker** i na stronie [jkusa87-art.github.io](https://jkusa87-art.github.io/).
 
 Uwagi: na Linuksie nie ma dźwięku systemu; w przeglądarce dźwięk systemu trzeba zaznaczyć w oknie udostępniania, a przeglądarki na telefonach nie pozwalają nagrywać ekranu (użyj aplikacji na Androida).
+
+## Jednorazowa migracja Androida z 1.0.0
+
+Pierwszy APK 1.0.0 był podpisany kluczem testowym. Wersja 1.0.1 używa produkcyjnego klucza PakerSoft i nowego identyfikatora `io.github.jkusa87art.recorder.pakersoft`. Nie jest aktualizacją w miejscu; obie aplikacje mogą pozostać zainstalowane. [Stare wydanie 1.0.0](https://github.com/jkusa87-art/Screen-Recorder-by-Paker/releases/tag/v1.0.0) pozostaje dostępne.
+
+1. W starej aplikacji zakończ nagrywanie i sprawdź zapisane pliki. Skopiuj lub udostępnij ważne nagrania do własnego bezpiecznego folderu (np. przez aplikację Pliki); sprawdź, czy się odtwarzają. Ustawienia prywatne nie przechodzą automatycznie.
+2. Zainstaluj nowy plik `Recorder-Android-Paker.apk` ze stabilnego wydania. Nie odinstalowuj starej aplikacji. Jeśli system pokazuje ostrzeżenie bezpieczeństwa, przerwij instalację.
+3. Uruchom nową wersję, sprawdź nagrywanie i dostęp do potrzebnych nagrań. Starsze nagrania mogą być widoczne wyłącznie w starej aplikacji lub menedżerze plików z powodu zasad Androida.
+4. Dopiero po zweryfikowaniu kopii możesz opcjonalnie usunąć starą aplikację ręcznie. Kolejne wydania nowego pakietu będą aktualizacjami w miejscu.
 
 ## Licencja
 
