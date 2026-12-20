@@ -4,6 +4,8 @@ import unittest
 from pathlib import Path
 
 from scripts.release_contract import (
+    ANDROID_PACKAGE, ANDROID_ASSET, FAMILY_CERT, LEGACY_CERT, LEGACY_PACKAGE,
+    check_android,
     draft_assets,
     expected_assets,
     local_assets,
@@ -30,6 +32,7 @@ class ProjectTests(unittest.TestCase):
         (root / "tools").mkdir()
         (root / "desktop/package.json").write_text(json.dumps({"version": package}), encoding="utf-8")
         (root / "android/app/build.gradle").write_text(
+            f"applicationId '{ANDROID_PACKAGE}'\n"
             "versionName((project.findProperty('verName') ?: "
             f"'{gradle}') as String)\nversionCode((project.findProperty('verCode') ?: "
             f"'{code}') as Integer)",
@@ -50,6 +53,34 @@ class ProjectTests(unittest.TestCase):
             self.make_project(root, code="10000")
             with self.assertRaises(ValueError):
                 project_version(root)
+
+
+class AndroidIdentityTests(unittest.TestCase):
+    def test_explicit_migration_and_future_update(self):
+        check_android("v1.0.0", LEGACY_PACKAGE, LEGACY_CERT, 10000,
+                      ANDROID_PACKAGE, FAMILY_CERT, 10001)
+        check_android("v1.0.1", ANDROID_PACKAGE, FAMILY_CERT, 10001,
+                      ANDROID_PACKAGE, FAMILY_CERT, 10002)
+
+    def test_refuse_wrong_certificate_package_or_version(self):
+        valid = ["v1.0.0", LEGACY_PACKAGE, LEGACY_CERT, 10000,
+                 ANDROID_PACKAGE, FAMILY_CERT, 10001]
+        for position, replacement in ((1, ANDROID_PACKAGE), (2, FAMILY_CERT),
+                                      (3, 9999), (4, LEGACY_PACKAGE),
+                                      (5, LEGACY_CERT), (6, 10002), (6, 10000)):
+            args = valid.copy()
+            args[position] = replacement
+            with self.subTest(position=position, replacement=replacement), self.assertRaises(ValueError):
+                check_android(*args)
+
+    def test_cannot_repeat_migration_for_future_release(self):
+        with self.assertRaises(ValueError):
+            check_android("v1.0.1", LEGACY_PACKAGE, LEGACY_CERT, 10000,
+                          ANDROID_PACKAGE, FAMILY_CERT, 10002)
+
+    def test_legacy_asset_is_never_reused(self):
+        self.assertIn(ANDROID_ASSET, expected_assets("1.0.1"))
+        self.assertNotIn("Recorder-Android.apk", expected_assets("1.0.1"))
 
 
 class AssetTests(unittest.TestCase):
@@ -93,7 +124,7 @@ class AssetTests(unittest.TestCase):
                     ],
                 }
                 if mutation == "missing":
-                    (root / "Recorder-Android.apk").unlink()
+                    (root / ANDROID_ASSET).unlink()
                 elif mutation == "extra":
                     (root / "extra.bin").write_bytes(b"x")
                 elif mutation == "size":

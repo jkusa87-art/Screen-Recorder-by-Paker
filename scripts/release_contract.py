@@ -8,6 +8,12 @@ import re
 import sys
 from pathlib import Path
 
+LEGACY_PACKAGE = "io.github.jkusa87art.recorder"
+ANDROID_PACKAGE = "io.github.jkusa87art.recorder.pakersoft"
+LEGACY_CERT = "30003f30f879bbc9482f926e2aa7039ac773aa8543384e85ee994953221848e5"
+FAMILY_CERT = "41cfeca5c189ed0f0ecea3f90f7b012234dab2f45ddd4f7878f026061ae8f03e"
+ANDROID_ASSET = "Recorder-Android-Paker.apk"
+
 SEMVER = re.compile(r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)\Z")
 
 
@@ -41,6 +47,9 @@ def project_version(root: Path = Path(".")) -> str:
     if not all((version_name, version_number, nsi_version, template_version)):
         raise ValueError("version declaration is missing")
 
+    if not re.search(r"applicationId\s+\x27" + re.escape(ANDROID_PACKAGE) + r"\x27", gradle):
+        raise ValueError("production Android package ID mismatch")
+
     version = package["version"]
     declarations = {
         version,
@@ -58,7 +67,7 @@ def project_version(root: Path = Path(".")) -> str:
 def expected_assets(version: str) -> set[str]:
     version_code(version)
     return {
-        "Recorder-Android.apk",
+        ANDROID_ASSET,
         "Recorder-Linux.AppImage",
         "Recorder-macOS-AppleSilicon.dmg",
         "Recorder-macOS-Intel.dmg",
@@ -97,12 +106,32 @@ def draft_assets(directory: Path, payload: dict, version: str) -> None:
         raise ValueError(f"draft differs from local assets: local={local}, remote={remote}")
 
 
+def check_android(previous_tag: str, old_package: str, old_cert: str, old_code: int,
+                  new_package: str, new_cert: str, new_code: int) -> None:
+    """One explicit side-by-side migration; every subsequent build is an in-place update."""
+    if new_package != ANDROID_PACKAGE or new_cert != FAMILY_CERT:
+        raise ValueError("candidate package or production certificate mismatch")
+    if previous_tag == "v1.0.0":
+        if (old_package, old_cert, old_code, new_code) != (LEGACY_PACKAGE, LEGACY_CERT, 10000, 10001):
+            raise ValueError("legacy migration must match the pinned public release")
+    else:
+        if old_package != ANDROID_PACKAGE or old_cert != FAMILY_CERT:
+            raise ValueError("previous production identity mismatch")
+        if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", previous_tag) or version_code(previous_tag[1:]) != old_code:
+            raise ValueError("previous release version mismatch")
+    if new_code <= old_code:
+        raise ValueError("Android versionCode must increase")
+
+
 def main(argv: list[str]) -> int:
     if len(argv) == 2 and argv[1] == "project":
         print(project_version())
         return 0
     if len(argv) == 3 and argv[1] == "code":
         print(version_code(argv[2]))
+        return 0
+    if len(argv) == 9 and argv[1] == "android":
+        check_android(argv[2], argv[3], argv[4], int(argv[5]), argv[6], argv[7], int(argv[8]))
         return 0
     if len(argv) == 4 and argv[1] == "local":
         local_assets(Path(argv[2]), argv[3], include_manifest=False)
@@ -113,6 +142,7 @@ def main(argv: list[str]) -> int:
         return 0
     raise SystemExit(
         "usage: release_contract.py project | code VERSION | "
+        "android PREVIOUS OLD_PKG OLD_CERT OLD_CODE NEW_PKG NEW_CERT NEW_CODE | "
         "local DIRECTORY VERSION | draft DIRECTORY RELEASE_JSON VERSION"
     )
 

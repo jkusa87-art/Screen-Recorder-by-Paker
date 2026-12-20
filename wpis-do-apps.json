@@ -60,8 +60,8 @@
   "page": "https://jkusa87-art.github.io/Screen-Recorder-by-Paker/",
   "category": "multimedia",
   "android": {
-    "package": "io.github.jkusa87art.recorder",
-    "asset": "Recorder-Android.apk"
+    "package": "io.github.jkusa87art.recorder.pakersoft",
+    "asset": "Recorder-Android-Paker.apk"
   },
   "about": {
     "pl": "Wybierz, co nagrać: cały ekran, okno, zaznaczony obszar, samą kamerkę albo sam dźwięk. Włącz dźwięk systemu i mikrofon (z regulacją głośności i miernikiem), dodaj kamerkę w rogu i kliknij Nagrywaj. W trakcie nagrywania zostaje mały pasek sterowania, którego nie widać na nagraniu: pauza, stop, wyciszenie mikrofonu, zrzut ekranu i rysowanie po ekranie (pióro, zakreślacz, strzałka, ramka). Skróty Ctrl+Alt+R, Ctrl+Alt+P, Ctrl+Alt+S działają zawsze. Rozdzielczość do 4K, do 60 kl./s, MP4 albo WebM, odliczanie, automatyczne zatrzymanie i nagrywanie z harmonogramu. Gotowe nagrania przytniesz, zapiszesz jako GIF i otworzysz z listy ostatnich nagrań. Na Androidzie nagrasz ekran telefonu z dźwiękiem z telefonu i mikrofonem.",
