@@ -53,6 +53,33 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.11.1' }
+      - name: Audyt certyfikatu publicznego APK 1.0.0
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir baseline reference
+          gh release download v1.0.0 --repo "$GITHUB_REPOSITORY" \
+            --pattern Recorder-Android.apk --dir baseline
+          gh release download v0.6.14 --repo jkusa87-art/Battery-Info-by-Paker \
+            --pattern BatteryInfo-Android.apk --dir reference
+          apksigner=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -1)
+          cert() {
+            "$apksigner" verify --print-certs "$1" |
+              sed -nE '/certificate SHA-256 digest:/ {s/.*certificate SHA-256 digest:[[:space:]]*//;p}' |
+              sort -u
+          }
+          stable_cert=$(cert baseline/Recorder-Android.apk)
+          family_cert=$(cert reference/BatteryInfo-Android.apk)
+          [[ -n "$stable_cert" && -n "$family_cert" ]]
+          echo "Screen Recorder 1.0.0 certificate SHA-256: $stable_cert"
+          echo "Paker family certificate SHA-256: $family_cert"
+          if [[ "$stable_cert" == "$family_cert" ]]; then
+            echo "Stabilne APK korzysta z certyfikatu rodziny Paker."
+          else
+            echo "::warning::Stabilne APK nie korzysta z certyfikatu rodziny Paker."
+          fi
       - name: Przygotuj produkcyjny klucz
         env:
           KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
