@@ -3,7 +3,7 @@ android {
     namespace 'io.github.jkusa87art.recorder'
     compileSdk 35
     defaultConfig {
-        applicationId 'io.github.jkusa87art.recorder'
+        applicationId 'io.github.jkusa87art.recorder.pakersoft'
         minSdk 24
         targetSdk 34
         // wersja z tagu wydania (np. v1.0.1 -> 1.0.1 / 10001)

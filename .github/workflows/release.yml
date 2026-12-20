@@ -108,7 +108,7 @@ jobs:
           echo "APP_VERSION_CODE=$code" >> "$GITHUB_ENV"
           cd android
           gradle assembleRelease --no-daemon -PverName="$VERSION" -PverCode="$code"
-          cp app/build/outputs/apk/release/app-release.apk ../Recorder-Android.apk
+          cp app/build/outputs/apk/release/app-release.apk ../Recorder-Android-Paker.apk
       - name: Zweryfikuj pakiet, podpis i zgodność aktualizacji
         id: verify
         env:
@@ -116,13 +116,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          apk=Recorder-Android.apk
+          apk=Recorder-Android-Paker.apk
           apksigner=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -1)
           aapt="$(dirname "$apksigner")/aapt"
           "$apksigner" verify --verbose "$apk"
           badging=$("$aapt" dump badging "$apk")
           first="${badging%%$'\n'*}"
-          [[ "$first" == *"name='io.github.jkusa87art.recorder'"* ]]
+          [[ "$first" == *"name='io.github.jkusa87art.recorder.pakersoft'"* ]]
           [[ "$first" == *"versionCode='$APP_VERSION_CODE'"* ]]
           [[ "$first" == *"versionName='$APP_VERSION'"* ]]
 
@@ -130,28 +130,79 @@ jobs:
           [[ "$previous" != "v$APP_VERSION" ]]
           echo "previous=$previous" >> "$GITHUB_OUTPUT"
           mkdir previous
-          gh release download "$previous" --pattern Recorder-Android.apk --dir previous
+          previous_asset=Recorder-Android-Paker.apk
+          if [[ "$previous" == v1.0.0 ]]; then
+            previous_asset=Recorder-Android.apk
+          fi
+          gh release download "$previous" --pattern "$previous_asset" --dir previous
 
           cert() {
             "$apksigner" verify --print-certs "$1" |
               sed -nE '/certificate SHA-256 digest:/ {s/.*certificate SHA-256 digest:[[:space:]]*//;p}' |
               sort -u
           }
-          old_cert=$(cert previous/Recorder-Android.apk)
+          old_cert=$(cert "previous/$previous_asset")
           new_cert=$(cert "$apk")
-          [[ -n "$old_cert" && "$old_cert" == "$new_cert" ]] || {
-            echo "::error::Certyfikat APK różni się od stabilnego wydania."
-            exit 1
-          }
-          old_code=$("$aapt" dump badging previous/Recorder-Android.apk |
-            sed -n "s/^package:.*versionCode='\([0-9]*\)'.*/\1/p")
-          [[ "$old_code" =~ ^[0-9]+$ && "$APP_VERSION_CODE" -gt "$old_code" ]]
-          echo "Certyfikat APK SHA-256: $new_cert"
+          old_badging=$("$aapt" dump badging "previous/$previous_asset")
+          old_pkg=$(sed -n "s/^package: name='\([^']*\)'.*/\1/p" <<< "$old_badging")
+          old_code=$(sed -n "s/^package:.*versionCode='\([0-9]*\)'.*/\1/p" <<< "$old_badging")
+          python3 scripts/release_contract.py android "$previous" "$old_pkg" "$old_cert" "$old_code" \
+            io.github.jkusa87art.recorder.pakersoft "$new_cert" "$APP_VERSION_CODE"
+          echo "Certyfikat produkcyjny i kontrakt migracji/aktualizacji poprawne."
           echo "versionCode: $old_code -> $APP_VERSION_CODE"
+      - name: Test równoległej instalacji Android (emulator)
+        shell: bash
+        env:
+          PREVIOUS: ${{ steps.verify.outputs.previous }}
+        run: |
+          set -euo pipefail
+          test -e /dev/kvm
+          sudo chmod a+rw /dev/kvm
+          image='system-images;android-35;google_apis;x86_64'
+          sdkroot="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          sdkmanager=$(find "$sdkroot/cmdline-tools" -type f -name sdkmanager | sort -V | tail -1)
+          test -x "$sdkmanager"
+          avdmanager="$(dirname "$sdkmanager")/avdmanager"
+          export ANDROID_HOME="$sdkroot" ANDROID_SDK_ROOT="$sdkroot"
+          export PATH="$sdkroot/platform-tools:$sdkroot/emulator:$(dirname "$sdkmanager"):$PATH"
+          timeout 420 "$sdkmanager" --install 'emulator' 'platform-tools' "$image"
+          export ANDROID_USER_HOME="$HOME/.android"
+          export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | timeout 90 "$avdmanager" create avd --force --device pixel_2 --name paker-recorder --package "$image"
+          if [[ ! -s "$ANDROID_AVD_HOME/paker-recorder.ini" ]]; then
+            avdini=$(find "$HOME" "$RUNNER_TEMP" -name paker-recorder.ini -type f -print -quit)
+            test -n "$avdini"
+            export ANDROID_AVD_HOME="$(dirname "$avdini")"
+          fi
+          "$sdkroot/emulator/emulator" -list-avds | grep -Fx paker-recorder
+          adb start-server
+          nohup "$sdkroot/emulator/emulator" -avd paker-recorder -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect -no-metrics -accel on </dev/null > emulator.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          sleep 6
+          kill -0 "$pid" || { tail -80 emulator.log; exit 1; }
+          timeout 300 adb wait-for-device
+          timeout 300 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 5; done'
+          adb shell input keyevent 82
+          adb shell settings put global device_provisioned 1
+          adb shell settings put secure user_setup_complete 1
+          adb install baseline/Recorder-Android.apk
+          if [[ "$PREVIOUS" != v1.0.0 ]]; then
+            adb install previous/Recorder-Android-Paker.apk
+          fi
+          adb install -r Recorder-Android-Paker.apk
+          adb shell pm path io.github.jkusa87art.recorder | grep '^package:'
+          adb shell pm path io.github.jkusa87art.recorder.pakersoft | grep '^package:'
+          adb shell am start -W -n io.github.jkusa87art.recorder.pakersoft/io.github.jkusa87art.recorder.MainActivity | tee launch.txt
+          grep -F 'Status: ok' launch.txt
+          adb shell pidof io.github.jkusa87art.recorder.pakersoft
+          echo 'PASS: both packages remain installed; new activity launches.'
       - uses: actions/upload-artifact@v4
         with:
           name: recorder-android
-          path: Recorder-Android.apk
+          path: Recorder-Android-Paker.apk
           if-no-files-found: error
       - name: Usuń klucz roboczy
         if: always()
@@ -267,7 +318,7 @@ jobs:
           [[ -z "$existing" || "$existing" == "$GITHUB_SHA" ]]
 
           python3 scripts/release_contract.py local dist "$VERSION"
-          (cd dist && sha256sum             Recorder-Android.apk             Recorder-Linux.AppImage             Recorder-macOS-AppleSilicon.dmg             Recorder-macOS-Intel.dmg             "Recorder-Setup-$VERSION.exe"             Recorder-Windows.exe > SHA256SUMS.txt)
+          (cd dist && sha256sum             Recorder-Android-Paker.apk             Recorder-Linux.AppImage             Recorder-macOS-AppleSilicon.dmg             Recorder-macOS-Intel.dmg             "Recorder-Setup-$VERSION.exe"             Recorder-Windows.exe > SHA256SUMS.txt)
 
           gh release create "$tag" --target "$GITHUB_SHA" --draft             --title "Screen Recorder by Paker $tag" --notes-file RELEASE.md dist/*
           gh release view "$tag" --json isDraft,assets > release.json
