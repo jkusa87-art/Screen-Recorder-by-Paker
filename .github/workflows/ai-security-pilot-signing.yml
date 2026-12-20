@@ -1,0 +1,145 @@
+name: Ochrona AI by Paker – signed physical-device pilot (test only)
+on:
+  push:
+    branches: [paker-security-pilot-signing]
+    paths: [".github/workflows/ai-security-pilot-signing.yml"]
+permissions: {}
+concurrency:
+  group: paker-security-pilot-only
+  cancel-in-progress: false
+env:
+  SOURCE_URL: https://raw.githubusercontent.com/jkusa87-art/jkusa87-art.github.io/8780a3d6efaa3c7122a544ae0ba9d2794ba22809/ai-security/development/AI-Security-by-Paker-development-source.zip
+  SOURCE_SHA256: f18d6ecfbe6376aaff20261643349fd96268b9c311408fa39b2ddb005b1c3799
+  PAKER_CERT_SHA256: 41cfeca5c189ed0f0ecea3f90f7b012234dab2f45ddd4f7878f026061ae8f03e
+  TEST_PACKAGE: io.github.jkusa87art.security
+  TEST_VERSION: 0.20.0-beta.1
+  TEST_VERSION_CODE: "21"
+
+jobs:
+  build:
+    name: Build exact reviewed candidate without signing credentials
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    outputs:
+      unsigned_sha256: ${{ steps.prepare.outputs.unsigned_sha256 }}
+    steps:
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a
+        with:
+          gradle-version: "8.9"
+          cache-disabled: true
+      - name: Fetch immutable public source; verify archive before extracting
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --proto '=https' --tlsv1.2 --fail --location --retry 2 --max-time 120 --output candidate-source.zip "$SOURCE_URL"
+          echo "$SOURCE_SHA256  candidate-source.zip" | sha256sum --check
+          python3 -m zipfile -e candidate-source.zip source
+      - name: Compile release and lint; no key, no publishing
+        working-directory: source/AI-Security-by-Paker/android
+        run: gradle --no-daemon :app:lintRelease :app:assembleRelease
+      - name: Verify namespace, version, permissions, and non-debuggable release metadata
+        id: prepare
+        shell: bash
+        run: |
+          set -euo pipefail
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          apk=source/AI-Security-by-Paker/android/app/build/outputs/apk/release/app-release-unsigned.apk
+          test -f "$apk"
+          "$tools/aapt" dump badging "$apk" > /tmp/badging.txt
+          grep -F "package: name='$TEST_PACKAGE' versionCode='$TEST_VERSION_CODE' versionName='$TEST_VERSION'" /tmp/badging.txt
+          if grep -Fq 'application-debuggable' /tmp/badging.txt; then echo "::error::Debuggable APK"; exit 1; fi
+          grep -F "uses-permission: name='android.permission.INTERNET'" /tmp/badging.txt
+          python3 - <<'PY'
+          from pathlib import Path
+          lines=Path('/tmp/badging.txt').read_text().splitlines()
+          permissions=[x.strip() for x in lines if x.startswith('uses-permission')]
+          assert permissions==["uses-permission: name='android.permission.INTERNET'"], permissions
+          PY
+          if "$tools/apksigner" verify "$apk"; then echo "::error::Unexpected already-signed candidate"; exit 1; fi
+          mkdir upload
+          "$tools/zipalign" -f -p 4 "$apk" upload/candidate-unsigned.apk
+          "$tools/zipalign" -c -v 4 upload/candidate-unsigned.apk
+          digest="$(sha256sum upload/candidate-unsigned.apk | cut -d' ' -f1)"
+          echo "unsigned_sha256=$digest" >> "$GITHUB_OUTPUT"
+      - name: Pass only aligned unsigned APK to isolated signer
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: AI-Security-unsigned-intermediate-do-not-install
+          path: upload/candidate-unsigned.apk
+          if-no-files-found: error
+          retention-days: 1
+
+  sign:
+    name: Sign exact test APK with verified existing Paker certificate
+    runs-on: ubuntu-latest
+    needs: build
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Download unsigned build from this run only
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: AI-Security-unsigned-intermediate-do-not-install
+          path: input
+      - name: Check input digest, release metadata and signature absence before accessing signing secrets
+        shell: bash
+        env:
+          UNSIGNED_SHA256: ${{ needs.build.outputs.unsigned_sha256 }}
+        run: |
+          set -euo pipefail
+          [[ "$UNSIGNED_SHA256" =~ ^[0-9a-f]{64}$ ]]
+          echo "$UNSIGNED_SHA256  input/candidate-unsigned.apk" | sha256sum --check
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools/zipalign" -c -v 4 input/candidate-unsigned.apk
+          "$tools/aapt" dump badging input/candidate-unsigned.apk > /tmp/pilot-badging.txt
+          grep -F "package: name='$TEST_PACKAGE' versionCode='$TEST_VERSION_CODE' versionName='$TEST_VERSION'" /tmp/pilot-badging.txt
+          if grep -Fq 'application-debuggable' /tmp/pilot-badging.txt; then exit 1; fi
+          python3 - <<'PY'
+          from pathlib import Path
+          lines=Path('/tmp/pilot-badging.txt').read_text().splitlines()
+          assert [x.strip() for x in lines if x.startswith('uses-permission')]==["uses-permission: name='android.permission.INTERNET'"]
+          PY
+          if "$tools/apksigner" verify input/candidate-unsigned.apk; then exit 1; fi
+      - name: Verify the family key and sign the test-only APK (no source/build execution on signer)
+        shell: bash
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          [[ -n "$KS" && -n "$PASS" ]] || { echo "::error::Existing Paker signing credentials unavailable"; exit 1; }
+          umask 077
+          dir="$(mktemp -d "$RUNNER_TEMP/paker-pilot.XXXXXXXX")"
+          trap 'rm -rf -- "$dir"' EXIT
+          printf '%s' "$KS" | base64 -d > "$dir/paker.keystore"
+          keytool -exportcert -alias paker -keystore "$dir/paker.keystore" -storepass:env PASS -file "$dir/public.der" >/dev/null 2>&1
+          actual="$(sha256sum "$dir/public.der" | cut -d' ' -f1)"
+          if [[ "$actual" != "$PAKER_CERT_SHA256" ]]; then echo "::error::Unexpected Paker signing certificate"; exit 1; fi
+          mkdir pilot
+          apk="pilot/AI-Security-by-Paker-${TEST_VERSION}-SIGNED-PILOT-TEST-ONLY.apk"
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools/apksigner" sign --ks "$dir/paker.keystore" --ks-key-alias paker --ks-pass env:PASS --key-pass env:PASS --out "$apk" input/candidate-unsigned.apk
+          "$tools/apksigner" verify --verbose --print-certs "$apk" | tee pilot/signature.txt
+          cert="$(sed -nE '/certificate SHA-256 digest:/ {s/.*certificate SHA-256 digest:[[:space:]]*//;p}' pilot/signature.txt | sort -u)"
+          [[ "$cert" == "$PAKER_CERT_SHA256" ]]
+          "$tools/aapt" dump badging "$apk" > pilot/badging.txt
+          grep -F "package: name='$TEST_PACKAGE' versionCode='$TEST_VERSION_CODE' versionName='$TEST_VERSION'" pilot/badging.txt
+          if grep -Fq 'application-debuggable' pilot/badging.txt; then exit 1; fi
+          (cd pilot && sha256sum *.apk > SHA256SUMS.txt)
+          printf '%s\n' "$SOURCE_SHA256" > pilot/SOURCE_SHA256.txt
+          printf '%s\n' "$PAKER_CERT_SHA256" > pilot/CERTIFICATE_SHA256.txt
+          printf '%s\n' 'SIGNED PHYSICAL-DEVICE PILOT ONLY. Not a stable release or full antivirus. Do not bypass Google Play Protect. Previous debug APK may be signed with a different certificate: do not uninstall or replace without a backup. Test only with synthetic files/messages.' > pilot/TEST-ONLY.txt
+      - name: Upload signed pilot and public integrity information, not a release
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: AI-Security-0.20.0-beta.1-SIGNED-PILOT-TEST-ONLY
+          path: pilot/
+          if-no-files-found: error
+          retention-days: 7
