@@ -89,7 +89,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          apk=android/Recorder-Android.apk
+          apk=Recorder-Android.apk
           apksigner=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -1)
           aapt="$(dirname "$apksigner")/aapt"
           "$apksigner" verify --verbose "$apk"
@@ -124,7 +124,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: recorder-android
-          path: android/Recorder-Android.apk
+          path: Recorder-Android.apk
           if-no-files-found: error
       - name: Usuń klucz roboczy
         if: always()
