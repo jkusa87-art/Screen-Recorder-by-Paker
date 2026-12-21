@@ -4,3 +4,5 @@ Electron — MIT License — Copyright (c) Electron contributors; Copyright (c) 
 Chromium — BSD-style licenses — https://www.chromium.org/
 AndroidX (core, webkit) — Apache License 2.0 — https://developer.android.com/jetpack/androidx
 gifenc (zapis GIF) — MIT License — Copyright (c) 2021 Matt DesLauriers — https://github.com/mattdesl/gifenc
+Tesseract.js i tesseract.js-core (odczyt tekstu z ekranu) — Apache License 2.0 — Copyright (c) Jerome Wu, Guillermo Webster, Kevin Kwok i inni — https://github.com/naptha/tesseract.js
+Tesseract OCR, dane językowe tessdata_fast (eng, pol; pozostałe języki pobierane przy pierwszym użyciu) — Apache License 2.0 — https://github.com/tesseract-ocr/tessdata_fast

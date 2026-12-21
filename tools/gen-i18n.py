@@ -13,7 +13,7 @@ for f in sorted(glob.glob(os.path.join(ROOT, "i18n", "strings*.txt"))):
         p = line.split("|")
         if len(p) != 14: sys.exit(f"{f}:{n}: {len(p)} kolumn zamiast 14")
         D[p[0]] = p[1:]
-src = "".join(open(os.path.join(ROOT, "shared", f), encoding="utf-8").read() for f in ("app.js", "overlay.js"))
+src = "".join(open(os.path.join(ROOT, "shared", f), encoding="utf-8").read() for f in ("app.js", "overlay.js", "shot.js"))
 lit = set(m.group(1) for m in re.finditer(r"T\('((?:[^'\\]|\\.)*)'", src))
 miss = sorted(k for k in lit if k not in D)
 # teksty podawane do T() pośrednio (menu, przyciski): każdy słownikowy tekst, który stoi w app.js w cudzysłowie

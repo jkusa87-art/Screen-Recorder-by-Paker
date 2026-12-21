@@ -5,7 +5,7 @@ ManifestDPIAware true
 !define APPNAME "Screen Recorder by Paker"
 !define EXE "Screen Recorder by Paker.exe"
 !ifndef VERSION
-  !define VERSION "1.0.1"
+  !define VERSION "1.1.0"
 !endif
 !ifndef SRCDIR
   !define SRCDIR "..\dist\win-unpacked"
@@ -23,7 +23,7 @@ VIAddVersionKey "ProductName" "${APPNAME}"
 VIAddVersionKey "FileDescription" "Instalator ${APPNAME}"
 VIAddVersionKey "FileVersion" "${VERSION}"
 VIAddVersionKey "ProductVersion" "${VERSION}"
-VIAddVersionKey "LegalCopyright" "Copyright © 2026 jkusa87-art – licencja GPL v3"
+VIAddVersionKey "LegalCopyright" "Copyright © 2026 pakersoft.com – licencja GPL v3"
 VIAddVersionKey "CompanyName" "Paker"
 
 !include "MUI2.nsh"
@@ -280,7 +280,7 @@ Section "Program" SecMain
   WriteRegStr HKLM "${UNINSTKEY}" "DisplayName" "$(APPTITLE)"
   WriteRegStr HKLM "${UNINSTKEY}" "DisplayIcon" "$INSTDIR\${EXE},0"
   WriteRegStr HKLM "${UNINSTKEY}" "DisplayVersion" "${VERSION}"
-  WriteRegStr HKLM "${UNINSTKEY}" "Publisher" "jkusa87-art"
+  WriteRegStr HKLM "${UNINSTKEY}" "Publisher" "pakersoft.com"
   WriteRegStr HKLM "${UNINSTKEY}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKLM "${UNINSTKEY}" "UninstallString" '"$INSTDIR\Odinstaluj.exe"'
   WriteRegStr HKLM "${UNINSTKEY}" "QuietUninstallString" '"$INSTDIR\Odinstaluj.exe" /S'

@@ -1,5 +1,5 @@
 /* Nagrywanie ekranu by Paker — interfejs (komputer: Electron, Android: WebView, przeglądarka)
-   GPL-3.0, (C) 2026 jkusa87-art */
+   GPL-3.0, (C) 2026 pakersoft.com */
 (function () {
   'use strict';
   const C = window.PakerRec, I = window.PakerI18n;
@@ -14,7 +14,7 @@
   };
   const VERSION = (D && D.version && D.version()) || (A && A.version && A.version()) || '1.0.0';
   const REPO = 'jkusa87-art/Screen-Recorder-by-Paker';
-  const SITE = 'https://jkusa87-art.github.io/';
+  const SITE = 'https://pakersoft.com/';
   const AHOST = 'https://appassets.androidplatform.net';
   const PLATFORM = D && D.platform ? D.platform() : '';
   if (android) document.documentElement.classList.add('and');
@@ -48,6 +48,7 @@
     pause: sv('<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>', true),
     play: sv('<path d="M7 4l13 8-13 8z"/>', true),
     shot: sv('<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3"/>'),
+    ocr: sv('<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 9V8h8v1M12 8v8M10.5 16h3"/>'),
     lib: sv('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/>'),
     clock: sv('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
     folder: sv('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'),
@@ -103,7 +104,7 @@
   <header>
     <button id="about" class="brand" type="button"><img class="anim" src="icon-anim.webp" alt=""><span id="appname"></span></button>
     <nav id="tools">
-      ${tb('bLib', 'lib', 'Nagrania')}${android ? '' : tb('bShot', 'shot', 'Zrzut ekranu')}${android ? '' : tb('bSched', 'clock', 'Nagrywanie z harmonogramu')}
+      ${tb('bLib', 'lib', 'Nagrania')}${android ? '' : tb('bShot', 'shot', 'Zrzut ekranu')}${android ? '' : tb('bText', 'ocr', 'Kopiuj tekst z ekranu')}${android ? '' : tb('bSched', 'clock', 'Nagrywanie z harmonogramu')}
       ${desktop ? tb('bFolder', 'folder', 'Otwórz folder z nagraniami') : ''}${android ? '' : tb('bKeys', 'keys', 'Skróty klawiszowe')}
     </nav>
   </header>
@@ -631,7 +632,7 @@
         <span id="rbDraw" ${rec && rec.drawable ? '' : 'hidden'}><i class="sep"></i><button type="button" class="ic" id="rbDrawOn" title="${esc(T('Rysuj po ekranie'))}">${ICO.draw}</button>
         <span id="rbTools" hidden>${tools.map(([k, n]) => `<button type="button" class="ic" data-tool="${k}" title="${esc(T(n))}">${ICO[k]}</button>`).join('')}<input type="color" id="rbColor" value="${tool.color}" title="${esc(T('Kolor'))}"><button type="button" class="ic" id="rbClear" title="${esc(T('Wyczyść rysunek'))}">${ICO.erase}</button></span></span>
         <i class="sep"></i><button type="button" class="ic" id="rbBig" title="${esc(T('Pokaż okno programu'))}">${ICO.expand}</button>`;
-      $('#rbPause').onclick = pauseRec; $('#rbStop').onclick = stopRec; $('#rbShot').onclick = screenshot;
+      $('#rbPause').onclick = pauseRec; $('#rbStop').onclick = stopRec; $('#rbShot').onclick = () => screenshot(true);
       if ($('#rbMic')) $('#rbMic').onclick = toggleMicMute;
       $('#rbDrawOn').onclick = () => setDraw(!tool.on);
       $$('[data-tool]', bar).forEach((x) => { x.onclick = () => { tool.tool = x.dataset.tool; setDraw(true); }; });
@@ -661,8 +662,46 @@
   }
 
   /* ====================== zrzut ekranu ====================== */
-  async function screenshot() {
-    if (android) return;
+  const shots = window.PakerShot({
+    C, I, T, LANG, $, $$, esc, store, toast, openDialog, closeDialog, onDialogClose: (f) => { dlgClose = f; }, ICO, desktop,
+    copyBlob: async (blob) => { if (desktop) return D.copyImage(await blob.arrayBuffer()); try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]); return true; } catch (e) { toast(T('Nie udało się skopiować.')); return false; } },
+    saveBlob: async (blob) => {
+      const name = C.fileName(T('Zrzut ekranu'), 'png');
+      if (!desktop) { await saveBlobWeb(name, blob); return true; }
+      const it = await D.saveFile(name, await blob.arrayBuffer()); toast(it ? T('Zapisano „{n}”.', { n: it.name }) : T('Nie udało się zapisać pliku.')); return !!it;
+    },
+    copyText: async (t) => { if (desktop) return D.copyText(t); try { await navigator.clipboard.writeText(t); return true; } catch (e) { return false; } },
+  });
+  /* tekst z zaznaczonego fragmentu ekranu; quick = skrót klawiszowy, bez pokazywania okna programu */
+  let grabbing = false;
+  async function screenText(quick) {
+    if (android || grabbing) return;
+    grabbing = true;
+    try {
+      if (!desktop) { const blob = await grabShot(true); if (blob) shots.textDialog(await shots.fromBlob(blob)); return; }
+      const png = await D.grabRegion(); if (!png) return;
+      const img = await shots.fromBlob(new Blob([png], { type: 'image/png' }));
+      if (!quick) { shots.textDialog(img); return; }
+      const t = await shots.quickRead(img);
+      if (t) await D.copyText(t);
+      D.notify(T('Kopiuj tekst z ekranu'), t ? T('Skopiowano do schowka.') + ' ' + t.slice(0, 120) : T('Nie znaleziono tekstu.'));
+    } catch (e) { const m = T('Nie udało się odczytać tekstu. Sprawdź połączenie z internetem (słownik języka).'); if (quick && desktop) D.notify(T('Kopiuj tekst z ekranu'), m); else toast(m, 4000); } finally { grabbing = false; }
+  }
+  async function screenshot(quick) {
+    const blob = await grabShot(false); if (!blob) return;
+    if (state === 'idle' && quick !== true) { shots.edit(blob); return; }
+    const name = C.fileName(T('Zrzut ekranu'), 'png');
+    const buf = await blob.arrayBuffer();
+    if (desktop) {
+      const it = await D.saveFile(name, buf); await D.copyImage(buf);
+      toast(it ? T('Zrzut zapisany i skopiowany do schowka.') : T('Nie udało się zapisać pliku.'));
+    } else {
+      try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]); } catch (e) { /* bez schowka */ }
+      await saveBlobWeb(name, blob); toast(T('Zrzut zapisany i skopiowany do schowka.'));
+    }
+  }
+  async function grabShot(whole) {
+    if (android) return null;
     let blob = null;
     try {
       if (desktop) {
@@ -678,21 +717,13 @@
         let s = disp, tmp = false;
         if (!s) { s = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false }); tmp = true; }
         const v = document.createElement('video'); v.muted = true; v.srcObject = s; await v.play(); await waitVideo(v); await sleep(200);
-        const cr = dispInfo && dispInfo.crop && !tmp ? dispInfo.crop : { x: 0, y: 0, w: v.videoWidth, h: v.videoHeight };
+        const cr = !whole && dispInfo && dispInfo.crop && !tmp ? dispInfo.crop : { x: 0, y: 0, w: v.videoWidth, h: v.videoHeight };
         const c = document.createElement('canvas'); c.width = cr.w; c.height = cr.h; c.getContext('2d').drawImage(v, cr.x, cr.y, cr.w, cr.h, 0, 0, cr.w, cr.h);
         v.srcObject = null; if (tmp) stopStream(s);
         blob = await new Promise((res) => c.toBlob(res, 'image/png'));
       }
-    } catch (e) { if (!e || e.name !== 'NotAllowedError') toast(T('Nie udało się zrobić zrzutu ekranu.')); return; }
-    const name = C.fileName(T('Zrzut ekranu'), 'png');
-    const buf = await blob.arrayBuffer();
-    if (desktop) {
-      const it = await D.saveFile(name, buf); await D.copyImage(buf);
-      toast(it ? T('Zrzut zapisany i skopiowany do schowka.') : T('Nie udało się zapisać pliku.'));
-    } else {
-      try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]); } catch (e) { /* bez schowka */ }
-      await saveBlobWeb(name, blob); toast(T('Zrzut zapisany i skopiowany do schowka.'));
-    }
+    } catch (e) { if (!e || e.name !== 'NotAllowedError') toast(T('Nie udało się zrobić zrzutu ekranu.')); return null; }
+    return blob;
   }
 
   /* ====================== panel ustawień ====================== */
@@ -1049,7 +1080,7 @@
   }, 1000);
 
   /* ====================== skróty ====================== */
-  const KEYS = [['Ctrl+Alt+R', 'Rozpocznij / zatrzymaj nagrywanie'], ['Ctrl+Alt+P', 'Pauza / wznów'], ['Ctrl+Alt+S', 'Zrzut ekranu'], ['Ctrl+Alt+D', 'Rysuj po ekranie'], ['Esc', 'Zakończ rysowanie']];
+  const KEYS = [['Ctrl+Alt+R', 'Rozpocznij / zatrzymaj nagrywanie'], ['Ctrl+Alt+P', 'Pauza / wznów'], ['Ctrl+Alt+S', 'Zrzut ekranu'], ['Ctrl+Alt+T', 'Kopiuj tekst z ekranu'], ['Ctrl+Alt+D', 'Rysuj po ekranie'], ['Esc', 'Zakończ rysowanie']];
   function keysDlg() {
     openDialog(T('Skróty klawiszowe'), `<table class="info keys">${KEYS.filter((k) => desktop || !/D$|Esc/.test(k[0])).map((k) => `<tr><th><kbd>${esc(k[0])}</kbd></th><td>${esc(T(k[1]))}</td></tr>`).join('')}</table>
       <p class="hint">${esc(desktop ? T('Skróty działają także wtedy, gdy program jest schowany.') : T('W przeglądarce skróty działają, gdy karta programu jest aktywna.'))}</p>`);
@@ -1057,7 +1088,8 @@
   function hotkey(a) {
     if (a === 'toggle') { if (state === 'idle') startRec(); else stopRec(); }
     else if (a === 'pause') pauseRec();
-    else if (a === 'shot') screenshot();
+    else if (a === 'shot') screenshot(desktop);
+    else if (a === 'text') screenText(desktop);
     else if (a === 'draw') setDraw(!tool.on);
     else if (a === 'drawOff') setDraw(false);
   }
@@ -1065,14 +1097,14 @@
   document.addEventListener('keydown', (e) => {
     if (!$('#dlg').hidden) { if (e.key === 'Escape') closeDialog(); return; }
     if (desktop) return; // na komputerze skróty są globalne
-    if (e.ctrlKey && e.altKey) { const k = { r: 'toggle', p: 'pause', s: 'shot' }[e.key.toLowerCase()]; if (k) { e.preventDefault(); hotkey(k); } }
+    if (e.ctrlKey && e.altKey) { const k = { r: 'toggle', p: 'pause', s: 'shot', t: 'text' }[e.key.toLowerCase()]; if (k) { e.preventDefault(); hotkey(k); } }
   });
 
   /* ====================== o programie ====================== */
   function about() {
     const lnk = (u, t) => `<a href="${u}" target="_blank" rel="noopener" data-u="${u}">${esc(t)}</a>`;
     const d = openDialog(T('O programie'), `<div class="about"><img class="anim big" src="icon-anim.webp" alt=""><h2>${esc(NAME)}</h2>
-      <p>${T('Wersja {v}', { v: esc(VERSION) })}</p><p>${T('Autor: {a}', { a: 'jkusa87-art' })}</p><p>${T('Licencja: GNU GPL v3')}</p>
+      <p>${T('Wersja {v}', { v: esc(VERSION) })}</p><p>${T('Autor: {a}', { a: 'pakersoft.com' })}</p><p>${T('Licencja: GNU GPL v3')}</p>
       <p class="src">${esc(T('Nagrania powstają i zostają tylko na Twoim urządzeniu – nic nie jest wysyłane do internetu. Bez znaku wodnego i bez limitu czasu.'))}</p>
       <p class="links">${lnk(SITE, T('Strona programu'))} · ${lnk('https://github.com/' + REPO, T('Kod źródłowy'))}</p>
       ${web ? `<p class="links">${lnk('https://github.com/' + REPO + '/releases/latest', T('Pobierz program'))}</p>` : ''}</div>`);
@@ -1085,7 +1117,7 @@
   $('#bPause').onclick = pauseRec;
   const on = (id, f) => { const b = $('#' + id); if (b) b.onclick = f; };
   on('bLib', () => { libOpen = true; refreshLib(); $('#lib').scrollIntoView({ block: 'nearest' }); });
-  on('bShot', screenshot); on('bSched', schedDlg); on('bFolder', () => D.openFolder()); on('bKeys', keysDlg);
+  on('bShot', () => screenshot()); on('bText', () => screenText()); on('bSched', schedDlg); on('bFolder', () => D.openFolder()); on('bKeys', keysDlg);
 
   /* ====================== nowa wersja ====================== */
   async function checkUpdate() {
@@ -1101,7 +1133,7 @@
   }
   function showUpdate(v) {
     const u = $('#update'); u.hidden = false;
-    const file = android ? 'Recorder-Android.apk' : PLATFORM === 'linux' ? 'Recorder-Linux.AppImage' : PLATFORM === 'darwin' ? 'Recorder-macOS-AppleSilicon.dmg' : 'Recorder-Windows.exe';
+    const file = android ? 'Recorder-Android-Paker.apk' : PLATFORM === 'linux' ? 'Recorder-Linux.AppImage' : PLATFORM === 'darwin' ? 'Recorder-macOS-AppleSilicon.dmg' : 'Recorder-Windows.exe';
     u.innerHTML = `<span>${T('Dostępna nowa wersja {v}.', { v: esc(v) })}</span><button type="button" class="btn" id="upd">${T('Pobierz')}</button><button type="button" class="ic" id="updx" title="${esc(T('Zamknij'))}">${ICO.x}</button>`;
     $('#upd').onclick = () => openUrl('https://github.com/' + REPO + '/releases/latest/download/' + file);
     $('#updx').onclick = () => { u.hidden = true; };

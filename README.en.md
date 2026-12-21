@@ -12,7 +12,8 @@
 - **Quality**: 480p to 4K, 15/24/30/60 fps, four quality levels, **MP4** or **WebM** (with a correct duration).
 - **Scheduled recording** at a chosen time for a set length.
 - **After recording**: recent recordings with thumbnails (3 + “Show more”), playback, **trim**, **save as GIF**, rename, delete, show in folder.
-- **Screenshot** (screen, window or area) saved as PNG and copied to the clipboard.
+- **Screenshots** (whole screen, window or area) with **editing before you share**: arrows, boxes, text, highlighter, crop, pixelate and cover. **Hide personal data** covers e-mail addresses, phone and long numbers automatically — always check the result before sending.
+- **Copy text from the screen** (Ctrl+Alt+T): select part of the screen and the text goes to the clipboard. Reading happens on your device, in 14 languages (Polish and English built in, other dictionaries are downloaded on first use).
 - **Android**: records the phone screen with **phone sound** (Android 10+) and/or **microphone**, pause and buttons in the notification, lossless trimming, GIF, sharing; recordings go to Movies/Paker.
 - Paker standard: 14 languages, system / light / dark theme, animated icon, no-scroll window, Paker bar at the bottom.
 
@@ -38,4 +39,4 @@ The first APK used a test signing key. Version 1.0.1 uses the PakerSoft producti
 
 ## License
 
-Copyright © 2026 jkusa87-art. GNU GPL v3 — see `LICENSE.txt`.
+Copyright © 2026 pakersoft.com. GNU GPL v3 — see `LICENSE.txt`.

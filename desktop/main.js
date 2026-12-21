@@ -51,7 +51,7 @@ function createWindow() {
   win.webContents.setWindowOpenHandler(({ url }) => { if (OK_URL.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e, url) => { e.preventDefault(); if (OK_URL.test(url)) shell.openExternal(url); });
   win.on('close', (e) => { if (closing) return; e.preventDefault(); win.webContents.send('closeReq'); setTimeout(() => { if (win && !closing && win.webContents.isCrashed()) { closing = true; win.close(); } }, 2000); });
-  win.on('closed', () => { win = null; closeOverlay(); });
+  win.on('closed', () => { win = null; closeOverlay(); for (const w of BrowserWindow.getAllWindows()) w.destroy(); });
 }
 
 /* ---------- nakładka: zaznaczanie obszaru, rysowanie, podświetlenie kursora ---------- */
@@ -217,6 +217,37 @@ else {
   ipcMain.on('openPath', (e, f) => { const p = String(f); if (isMedia(p)) shell.openPath(p); });
   ipcMain.handle('copyImage', (e, data) => { try { clipboard.writeImage(nativeImage.createFromBuffer(Buffer.from(data))); return true; } catch { return false; } });
 
+  ipcMain.handle('copyText', (e, t) => { try { clipboard.writeText(String(t)); return true; } catch { return false; } });
+/* własna mała chmurka zamiast powiadomień systemu: działa tak samo wszędzie i nie zabiera skupienia */
+  let note = null, noteTm = null;
+  ipcMain.on('notify', (e, title, body) => {
+    clearTimeout(noteTm); if (note) note.destroy();
+    const a = screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workArea, w = 360, h = 104;
+    const n = note = new BrowserWindow({ x: a.x + a.width - w - 16, y: a.y + a.height - h - 16, width: w, height: h, frame: false, resizable: false, movable: false, focusable: false, skipTaskbar: true, alwaysOnTop: true, show: false, backgroundColor: '#13203a', webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false } });
+    n.setAlwaysOnTop(true, 'screen-saver');
+    n.loadURL('app://recorder/note.html?' + new URLSearchParams({ t: String(title).slice(0, 80), b: String(body).slice(0, 220) }));
+    n.once('ready-to-show', () => { if (!n.isDestroyed()) n.showInactive(); });
+    n.on('closed', () => { if (note === n) note = null; });
+    noteTm = setTimeout(() => { if (!n.isDestroyed()) n.destroy(); }, 4500);
+  });
+  /* fragment ekranu, na którym jest kursor (do odczytu tekstu); okno wraca tylko wtedy, gdy było widoczne */
+  ipcMain.handle('grabRegion', async () => {
+    if (overlay || !win) return null; // trwa rysowanie albo inne zaznaczanie
+    const d = screen.getDisplayNearestPoint(screen.getCursorScreenPoint()), back = win.isVisible() && !win.isMinimized() && !compact;
+    if (back) win.hide();
+    try {
+      const r = await new Promise((res) => { selectResolve = res; openOverlay(d, 'select', {}); });
+      if (!r) return null;
+      await new Promise((ok) => setTimeout(ok, 250));
+      const src = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: Math.round(d.size.width * d.scaleFactor), height: Math.round(d.size.height * d.scaleFactor) } });
+      const s = src.find((x) => String(x.display_id) === String(d.id)) || (src.length === 1 ? src[0] : null);
+      if (!s || s.thumbnail.isEmpty()) return null;
+      const z = s.thumbnail.getSize(), kx = z.width / d.size.width, ky = z.height / d.size.height;
+      const x = Math.max(0, Math.round(r.x * kx)), y = Math.max(0, Math.round(r.y * ky));
+      return s.thumbnail.crop({ x, y, width: Math.min(z.width - x, Math.round(r.w * kx)), height: Math.min(z.height - y, Math.round(r.h * ky)) }).toPNG();
+    } catch { return null; } finally { if (back && win) win.show(); }
+  });
+
   /* zrzut ekranu w pełnej rozdzielczości */
   ipcMain.handle('capture', async (e, id) => {
     const wasVisible = win && win.isVisible() && !compact;
@@ -279,7 +310,7 @@ else {
   ipcMain.on('overlayExit', () => { if (win) win.webContents.send('hotkey', 'drawOff'); });
 
   /* skróty globalne */
-  const KEYS = { 'CommandOrControl+Alt+R': 'toggle', 'CommandOrControl+Alt+P': 'pause', 'CommandOrControl+Alt+S': 'shot', 'CommandOrControl+Alt+D': 'draw' };
+  const KEYS = { 'CommandOrControl+Alt+R': 'toggle', 'CommandOrControl+Alt+P': 'pause', 'CommandOrControl+Alt+S': 'shot', 'CommandOrControl+Alt+T': 'text', 'CommandOrControl+Alt+D': 'draw' };
   function regKeys() { for (const [k, a] of Object.entries(KEYS)) { try { globalShortcut.register(k, () => { if (win) win.webContents.send('hotkey', a); }); } catch { /* skrót zajęty */ } } }
 
   app.whenReady().then(() => {

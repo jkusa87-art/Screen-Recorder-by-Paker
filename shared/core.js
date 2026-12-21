@@ -1,5 +1,5 @@
 /* Nagrywanie ekranu by Paker — funkcje bez interfejsu (czas, rozmiary, formaty, WebM, układ kamerki).
-   GPL-3.0, (C) 2026 jkusa87-art */
+   GPL-3.0, (C) 2026 pakersoft.com */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.PakerRec = factory();
@@ -157,5 +157,28 @@
     return isNaN(t) ? NaN : t - (now == null ? Date.now() : now);
   }
 
-  return { fmtTime, fmtSize, newer, safeName, fileName, ext, stem, isMedia, isAudio, pickMime, bitrate, fitSize, camRect, scaleRect, fixWebm, readVint, msUntil };
+  /** Słowniki inne niż angielski nie znają znaku „@” i czytają go jako Q, G lub ©: poprawia adresy e-mail. */
+  function fixMail(t) { return String(t).replace(/([\p{Ll}\d._-])(?:[QG][©®]|[QG©®])\s?(?=[\p{Ll}\d-]+(?:\.[\p{Ll}\d-]+)*\.[a-z]{2,6}(?![\p{L}\d]))/gu, '$1@'); }
+  /** Dane, które zwykle trzeba ukryć na zrzucie: e-mail, telefon, numer karty, konta, PESEL, NIP.
+   lines: wiersze słów {t,x,y,w,h}. Zwraca prostokąty do zakrycia. Woli zakryć za dużo niż za mało. */
+  function sensitive(lines) {
+    const out = [];
+    const box = (ws) => { const x = Math.min(...ws.map((w) => w.x)), y = Math.min(...ws.map((w) => w.y)); return { x, y, w: Math.max(...ws.map((w) => w.x + w.w)) - x, h: Math.max(...ws.map((w) => w.y + w.h)) - y }; };
+    for (const l of lines || []) {
+      let i = 0;
+      while (i < l.length) {
+        const t = String(l[i].t);
+        if (/@/.test(t)) { // „jan @ firma.pl” też bywa rozdzielone
+          let a = i, z = i; if (/^@/.test(t) && a > 0) a--; if (/@$/.test(t) && z < l.length - 1) z++;
+          out.push(box(l.slice(a, z + 1))); i = z + 1; continue;
+        }
+        const num = (s) => /^[(+]?[A-Z]{0,2}[\d\s().\-/]*\d[\d().\-/]*[,.;:)]?$/.test(s) && !/^\d{1,4}[./-]\d{1,2}[./-]\d{1,4}[,.;:]?$/.test(s); // bez dat
+        let z = i, digits = 0;
+        while (z < l.length && num(String(l[z].t))) { digits += String(l[z].t).replace(/\D/g, '').length; z++; }
+        if (z > i) { if (digits >= 9) out.push(box(l.slice(i, z))); i = z; } else i++;
+      }
+    }
+    return out;
+  }
+  return { sensitive, fixMail, fmtTime, fmtSize, newer, safeName, fileName, ext, stem, isMedia, isAudio, pickMime, bitrate, fitSize, camRect, scaleRect, fixWebm, readVint, msUntil };
 });

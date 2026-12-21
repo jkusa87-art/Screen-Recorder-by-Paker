@@ -252,6 +252,27 @@ jobs:
           Pop-Location
           Copy-Item "desktop\installer\Recorder-Setup-$env:VERSION.exe" Recorder-Windows.exe
           Copy-Item "desktop\installer\Recorder-Setup-$env:VERSION.exe" "Recorder-Setup-$env:VERSION.exe"
+      - name: Próba na Windows — instalacja, uruchomienie, odinstalowanie
+        shell: pwsh
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $key = 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\PakerRecorder'
+          $p = Start-Process .\Recorder-Windows.exe -ArgumentList '/S' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Instalator: kod $($p.ExitCode)" }
+          $i = Get-ItemProperty $key
+          if ($i.DisplayVersion -ne $env:VERSION) { throw "Zła wersja: $($i.DisplayVersion)" }
+          $exe = Join-Path $i.InstallLocation 'Screen Recorder by Paker.exe'
+          $app = Start-Process $exe -PassThru
+          Start-Sleep 12
+          if ($app.HasExited) { throw "Program zakończył się z kodem $($app.ExitCode)" }
+          Stop-Process -Name ([IO.Path]::GetFileNameWithoutExtension($exe)) -Force
+          Start-Sleep 2
+          Start-Process (($i.UninstallString).Trim('"')) -ArgumentList '/S' -Wait
+          for ($n = 0; $n -lt 30 -and (Test-Path $key); $n++) { Start-Sleep 1 }
+          if (Test-Path $key) { throw 'Odinstalowanie nie usunęło wpisu' }
+          Write-Host 'PASS: instalacja, start i odinstalowanie na Windows'
       - uses: actions/upload-artifact@v4
         with:
           name: recorder-windows

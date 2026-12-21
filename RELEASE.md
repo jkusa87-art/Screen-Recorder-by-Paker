@@ -1,13 +1,17 @@
-## Nagrywanie ekranu by Paker / Screen Recorder by Paker 1.0.1
+## Nagrywanie ekranu by Paker / Screen Recorder by Paker 1.1.0
 
 ### PL
-- **Android: jednorazowa migracja, nie aktualizacja w miejscu.** Pierwsza wersja była podpisana kluczem testowym. Nowy APK `Recorder-Android-Paker.apk` ma osobny pakiet `io.github.jkusa87art.recorder.pakersoft` i produkcyjny certyfikat PakerSoft.
-- Zostaw 1.0.0 zainstalowane, zakończ nagrywanie, wykonaj i sprawdź kopie ważnych nagrań. Zainstaluj nową aplikację obok starej. Dane prywatne i ustawienia nie przechodzą automatycznie. Nie usuwaj starej aplikacji, zanim sprawdzisz kopie.
-- [Instrukcja migracji](https://github.com/jkusa87-art/Screen-Recorder-by-Paker/blob/main/README.md#jednorazowa-migracja-androida-z-100) · [Wydanie 1.0.0](https://github.com/jkusa87-art/Screen-Recorder-by-Paker/releases/tag/v1.0.0).
-- Windows, Linux i macOS: standardowe wydanie techniczne, bez zmiany identyfikatorów. Cały zestaw jest weryfikowany przed publikacją. 14 języków zachowanych.
+- **Edycja zrzutu przed wysłaniem:** strzałki, ramki, pióro, zakreślacz, tekst, kadrowanie, zamazywanie i zakrywanie, z cofaniem.
+- **Ukryj dane:** program sam znajduje i zakrywa adresy e-mail, telefony i długie numery (konto, karta, PESEL, NIP). Może coś pominąć, więc sprawdź obraz przed wysłaniem.
+- **Kopiuj tekst z ekranu** (Ctrl+Alt+T): zaznaczasz fragment ekranu, a tekst trafia do schowka. Odczyt odbywa się na Twoim urządzeniu.
+- Skrót Ctrl+Alt+S działa jak dotąd: od razu zapisuje zrzut i kopiuje go do schowka.
+- Android: naprawiony przycisk „Pobierz” przy nowej wersji (prowadził do nieistniejącego pliku). Nowe funkcje zrzutów są na komputerze i w przeglądarce.
+- Instalator Windows nie jest podpisany certyfikatem, więc system może pokazać ostrzeżenie.
 
 ### EN
-- **Android: one-time migration, not an in-place update.** The first APK used a test key; the new `Recorder-Android-Paker.apk` has a distinct package `io.github.jkusa87art.recorder.pakersoft` and the PakerSoft production certificate.
-- Keep 1.0.0 installed, stop recording and verify backups of important files. Install the new app alongside it. Private data and preferences do not migrate automatically. Do not remove the old app before verifying your backups.
-- [Migration guide](https://github.com/jkusa87-art/Screen-Recorder-by-Paker/blob/main/README.en.md#one-time-android-migration-from-100) · [Legacy 1.0.0 release](https://github.com/jkusa87-art/Screen-Recorder-by-Paker/releases/tag/v1.0.0).
-- Windows, Linux and macOS: ordinary technical release, unchanged install identities. Complete asset verification prior to publication. All 14 languages retained.
+- **Edit a screenshot before you share it:** arrows, boxes, pen, highlighter, text, crop, pixelate and cover, with undo.
+- **Hide personal data:** finds and covers e-mail addresses, phone and long numbers. It can miss something, so check the image before sending.
+- **Copy text from the screen** (Ctrl+Alt+T): select part of the screen and the text goes to the clipboard. Reading happens on your device.
+- Ctrl+Alt+S works as before: saves and copies the screenshot at once.
+- Android: fixed the “Download” button for a new version (it pointed to a missing file). The new screenshot features are on desktop and in the browser.
+- The Windows installer is not code-signed, so the system may show a warning.

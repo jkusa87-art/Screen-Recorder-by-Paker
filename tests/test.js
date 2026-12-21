@@ -52,3 +52,17 @@ assert.strictEqual(I.translator('en')('Zapisano „{n}”.', { n: 'a.mp4' }), 'S
 for (const k of Object.keys(I.D)) assert.strictEqual(I.D[k].length, 13, k);
 assert.strictEqual(Object.keys(I.APP_NAMES).length, 14);
 console.log('Testy OK');
+// dane do ukrycia na zrzucie
+const L = (s) => [s.split(' ').map((t, i) => ({ t, x: i * 50, y: 10, w: 45, h: 12 }))];
+const hid = (s) => C.sensitive(L(s)).map((q) => [q.x, q.w]);
+assert.deepStrictEqual(hid('Kontakt: jan.kowalski@firma.pl teraz'), [[50, 45]]);
+assert.deepStrictEqual(hid('jan @ firma.pl'), [[0, 145]]);
+assert.deepStrictEqual(hid('tel. +48 600 100 200'), [[50, 195]]);
+assert.deepStrictEqual(hid('Konto 61 1090 1014 0000 0712 1981 2874'), [[50, 345]]);
+assert.deepStrictEqual(hid('Karta 4111-1111-1111-1111, ważna'), [[50, 45]]);
+assert.deepStrictEqual(hid('PESEL 90010112345'), [[50, 45]]);
+assert.deepStrictEqual(hid('NIP: PL5265877635'), [[50, 45]]);
+for (const s of ['Faktura FV/1/12/2026 z dnia 2026-12-21', 'Kwota 1 143,65 zł', 'Windows 11 24H2', 'godz. 12:30 21.12.2026', '']) assert.deepStrictEqual(hid(s), [], s);
+assert.strictEqual(C.fixMail('jan.kowalskiQfirma.pl, anna-nowakQ©example.com biuroG sklep24.pl x©a.b.com.pl'), 'jan.kowalski@firma.pl, anna-nowak@example.com biuro@sklep24.pl x@a.b.com.pl');
+for (const s of ['© firma.pl', 'IQ test.', 'Zobacz GUS.pl', 'wersja 2.0 Q4.', 'LG firma.pl']) assert.strictEqual(C.fixMail(s), s, s);
+console.log('Testy zrzutów OK');
