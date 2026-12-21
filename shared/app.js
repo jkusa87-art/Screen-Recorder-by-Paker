@@ -1,5 +1,5 @@
 /* Nagrywanie ekranu by Paker — interfejs (komputer: Electron, Android: WebView, przeglądarka)
-   GPL-3.0, (C) 2026 pakersoft.com */
+   GPL-3.0, (C) 2026 PakerSoft (pakersoft.com) */
 (function () {
   'use strict';
   const C = window.PakerRec, I = window.PakerI18n;

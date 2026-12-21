@@ -39,4 +39,4 @@ The first APK used a test signing key. Version 1.0.1 uses the PakerSoft producti
 
 ## License
 
-Copyright © 2026 pakersoft.com. GNU GPL v3 — see `LICENSE.txt`.
+Copyright © 2026 PakerSoft (pakersoft.com). GNU GPL v3 — see `LICENSE.txt`.

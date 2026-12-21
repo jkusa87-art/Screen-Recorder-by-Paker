@@ -1,5 +1,5 @@
 /* Nagrywanie ekranu by Paker — funkcje bez interfejsu (czas, rozmiary, formaty, WebM, układ kamerki).
-   GPL-3.0, (C) 2026 pakersoft.com */
+   GPL-3.0, (C) 2026 PakerSoft (pakersoft.com) */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.PakerRec = factory();
