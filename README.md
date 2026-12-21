@@ -42,4 +42,4 @@ Pierwszy APK 1.0.0 był podpisany kluczem testowym. Wersja 1.0.1 używa produkcy
 
 ## Licencja
 
-Copyright © 2026 jkusa87-art. GNU GPL v3 — zob. `LICENSE.txt`.
+Copyright © 2026 PakerSoft (pakersoft.com). GNU GPL v3 — zob. `LICENSE.txt`.

@@ -3,7 +3,7 @@
   "version": "1.0.1",
   "description": "Nagrywanie ekranu by Paker — darmowy program do nagrywania ekranu z dźwiękiem, kamerką i rysowaniem",
   "main": "main.js",
-  "author": "jkusa87-art",
+  "author": "PakerSoft (https://pakersoft.com)",
   "license": "GPL-3.0",
   "homepage": "https://github.com/jkusa87-art/Screen-Recorder-by-Paker",
   "scripts": {
