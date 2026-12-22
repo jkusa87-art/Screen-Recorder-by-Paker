@@ -17,6 +17,8 @@ tap() { seek "$1"; adb shell input tap $p; }
 adb shell pm grant $pkg android.permission.RECORD_AUDIO; adb shell pm grant $pkg android.permission.POST_NOTIFICATIONS || true
 adb shell appops set $pkg PROJECT_MEDIA allow
 adb logcat -c; adb shell am start -W -n "$act" >/dev/null
+# pierwsze uruchomienie: wybór języka
+tap '^English\|'; sleep 3
 tap '^Record\|'; sleep 4
 # okno zgody systemu, gdy mimo wszystko się pokaże
 dump; if p=$(spot '(?i)^(start now|start|share screen|next)\|'); then adb shell input tap $p; fi
