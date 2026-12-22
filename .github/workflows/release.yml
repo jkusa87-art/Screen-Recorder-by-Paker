@@ -199,6 +199,7 @@ jobs:
           grep -F 'Status: ok' launch.txt
           adb shell pidof io.github.jkusa87art.recorder.pakersoft
           echo 'PASS: both packages remain installed; new activity launches.'
+          bash android/test-nagranie.sh
       - uses: actions/upload-artifact@v4
         with:
           name: recorder-android

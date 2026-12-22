@@ -189,7 +189,6 @@ html.fs #stage { background: #000; }
 @media (pointer: coarse) { .ic { width: 42px; height: 42px; } .ic svg { width: 23px; height: 23px; } }
 @media (max-width: 560px) { header { padding: 4px 8px; } #status b { max-width: 50vw; } .sl { grid-template-columns: 80px 1fr 44px; } }
 /* na wąskim ekranie pasek Paker (motyw, język) stoi nad nagłówkiem, więc nagłówek ma całą szerokość */
-@media (max-width: 560px) { html.paker-bar body #app > header { padding-right: 8px !important; } }
 
 /* ---------- narzędzia 1.2.0 ---------- */
 .prog { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
@@ -344,3 +343,6 @@ html.and .modes { display: none; }
 #dlg .box.shot .row.end { margin-top: 10px; flex: none; }
 #dlg .db textarea { width: 100%; resize: vertical; font: inherit; color: inherit; background: var(--card2); border: 1px solid var(--line); border-radius: 10px; padding: 10px; user-select: text; }
 .shbar .ic:focus-visible, .btn:focus-visible { outline: 2px solid var(--acc2); outline-offset: 2px; }
+
+/* telefon: w pasku jest mało ikon, więc nazwa programu mieści się obok nich */
+html.and .brand { max-width: none; flex: 1 1 auto; min-width: 0; } html.and .brand span { display: block; white-space: normal; line-height: 1.15; text-align: left; } html.and #tools { flex: 0 0 auto; }

@@ -95,19 +95,23 @@ class MainActivity : Activity() {
                 val z = (m.groupValues[2].toLongOrNull() ?: (len - 1)).coerceAtMost(len - 1)
                 if (a > z) return WebResourceResponse(type, null, 416, "Range Not Satisfiable", headers, ByteArrayInputStream(ByteArray(0)))
                 val st = contentResolver.openInputStream(u) ?: return null
-                var skip = a; while (skip > 0) { val k = st.skip(skip); if (k <= 0) break; skip -= k }
                 headers["Content-Range"] = "bytes $a-$z/$len"; headers["Content-Length"] = (z - a + 1).toString()
-                val limited = object : java.io.FilterInputStream(st) {
-                    var left = z - a + 1
-                    override fun read(): Int { if (left <= 0) return -1; val r = super.read(); if (r >= 0) left--; return r }
-                    override fun read(b: ByteArray, off: Int, l: Int): Int { if (left <= 0) return -1; val r = super.read(b, off, minOf(l.toLong(), left).toInt()); if (r > 0) left -= r; return r }
-                }
-                return WebResourceResponse(type, null, 206, "Partial Content", headers, limited)
+                return WebResourceResponse(type, null, 206, "Partial Content", headers, RangeStream(st, a, z, len))
             }
             val st = contentResolver.openInputStream(u) ?: return null
             if (len > 0) headers["Content-Length"] = len.toString()
             WebResourceResponse(type, null, 200, "OK", headers, st)
         } catch (e: Exception) { WebResourceResponse("text/plain", "utf-8", 404, "Not found", null, null) }
+    }
+    /** WebView sam przesuwa podany strumień o początek zakresu (skip liczone od początku pliku), więc podajemy cały plik i pilnujemy pozycji. */
+    private class RangeStream(st: java.io.InputStream, private val from: Long, private val to: Long, private val len: Long) : java.io.FilterInputStream(st) {
+        private var pos = 0L; private var started = false
+        private fun forward(n: Long): Long { var left = n; while (left > 0) { val k = super.skip(left); if (k <= 0) break; left -= k }; pos += n - left; return n - left }
+        private fun begin() { if (!started) { started = true; if (pos < from) forward(from - pos) } }
+        override fun available(): Int = if (len > Int.MAX_VALUE) 0 else (if (started) to + 1 - pos else len - pos).coerceAtLeast(0).toInt()
+        override fun skip(n: Long): Long = forward(n)
+        override fun read(): Int { begin(); if (pos > to) return -1; val r = super.read(); if (r >= 0) pos++; return r }
+        override fun read(b: ByteArray, off: Int, l: Int): Int { begin(); if (pos > to) return -1; val r = super.read(b, off, minOf(l.toLong(), to + 1 - pos).toInt()); if (r > 0) pos += r; return r }
     }
     private fun serveThumb(s: String?): WebResourceResponse? {
         if (s == null) return null
