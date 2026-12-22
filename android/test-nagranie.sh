@@ -23,5 +23,5 @@ tap '^Record\|'; sleep 4
 # okno zgody systemu, gdy mimo wszystko się pokaże
 dump; if p=$(spot '(?i)^(start now|start|share screen|next)\|'); then adb shell input tap $p; fi
 sleep 14; adb shell am start -W -n "$act" >/dev/null
-tap '^Stop\|'; tap '^Recording 20'; seek '· ?0?0:[0-9][0-9]\|' 12
+tap '^Stop\|'; sleep 8; tap '^Recording 20.*MB'; seek '· ?0?0:[0-9][0-9]\|' 12
 echo "Nagranie zapisane, a podgląd zna jego długość"
