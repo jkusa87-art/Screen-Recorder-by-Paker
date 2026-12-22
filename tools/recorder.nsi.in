@@ -5,7 +5,7 @@ ManifestDPIAware true
 !define APPNAME "Screen Recorder by Paker"
 !define EXE "Screen Recorder by Paker.exe"
 !ifndef VERSION
-  !define VERSION "1.1.0"
+  !define VERSION "1.1.1"
 !endif
 !ifndef SRCDIR
   !define SRCDIR "..\dist\win-unpacked"
