@@ -12,10 +12,11 @@ for m in re.finditer(r"<node [^>]*>", open("/tmp/u.xml", encoding="utf-8").read(
         if a[2] > a[0] and a[3] > a[1]: print((a[0] + a[2]) // 2, (a[1] + a[3]) // 2); sys.exit(0)
 sys.exit(1)' "$1"; }
 fail() { echo "$1"; grep -o ' text="[^"]*"' /tmp/u.xml | sort -u | head -60 || true; adb logcat -d | grep -E "chromium|MediaRecorder|recorder" | tail -30 | cut -c1-220 || true; exit 1; }
-seek() { for n in $(seq 1 "${2:-15}"); do dump; if p=$(spot "$1"); then return 0; fi; sleep 2; done; fail "Nie widać: $1"; }
+seek() { for n in $(seq 1 "${2:-15}"); do dump; if q=$(spot '^Wait\|'); then adb shell input tap $q; sleep 2; dump; fi; if p=$(spot "$1"); then return 0; fi; sleep 2; done; fail "Nie widać: $1"; }
 tap() { seek "$1"; adb shell input tap $p; }
 adb shell pm grant $pkg android.permission.RECORD_AUDIO; adb shell pm grant $pkg android.permission.POST_NOTIFICATIONS || true
 adb shell appops set $pkg PROJECT_MEDIA allow
+adb shell settings put global hide_error_dialogs 1; adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1 || true
 adb logcat -c; adb shell am start -W -n "$act" >/dev/null
 # pierwsze uruchomienie: wybór języka
 tap '^English\|'; sleep 3
