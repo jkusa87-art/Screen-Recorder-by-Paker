@@ -622,9 +622,9 @@
   /* szerokość systemowych przycisków okna, żeby nie zasłoniły przycisków nagrywania */
   const winBtns = () => { if (!ownTitle) return 0; try { const r = navigator.windowControlsOverlay.getTitlebarAreaRect(); if (r.width) return Math.max(90, Math.ceil(innerWidth - r.right)); } catch (e) { /* starszy system */ } return 140; };
   if (ownTitle) {
-    const sync = () => { const c = getComputedStyle(html); D.titleBar(c.getPropertyValue('--bg2').trim(), c.getPropertyValue('--tx').trim(), html.classList.contains('compact') ? BAR_H : 32); $('#wintitle span').textContent = document.title; };
+    const sync = () => { const c = getComputedStyle(html); D.titleBar(c.getPropertyValue('--bg2').trim(), c.getPropertyValue('--tx').trim(), html.classList.contains('compact') ? Math.min(48, Math.max(BAR_H, innerHeight)) : 32); $('#wintitle span').textContent = document.title; };
     new MutationObserver(sync).observe(html, { attributes: true, attributeFilter: ['class', 'data-theme', 'lang'] });
-    new MutationObserver(sync).observe($('title') || document.head, { childList: true, characterData: true, subtree: true }); sync();
+    new MutationObserver(sync).observe($('title') || document.head, { childList: true, characterData: true, subtree: true }); sync(); window.addEventListener('resize', sync); /* Windows nie zmniejsza okna poniżej 39 px, przyciski mają wtedy tę samą wysokość */
   }
   /* „Pokaż okno programu” działa do końca tego nagrania, następne znów ma mały pasek */
   let bigNow = false;
