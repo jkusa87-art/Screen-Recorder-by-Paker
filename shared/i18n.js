@@ -413,21 +413,6 @@
 "Elips",
 "椭圆"
 ],
-"Filmy/Paker": [
-"Movies/Paker",
-"Filme/Paker",
-"Films/Paker",
-"Películas/Paker",
-"Filmati/Paker",
-"Filmes/Paker",
-"Films/Paker",
-"Filmy/Paker",
-"Filmy/Paker",
-"Фільми/Paker",
-"Фильмы/Paker",
-"Filmler/Paker",
-"影片/Paker"
-],
 "Folder nagrań": [
 "Recordings folder",
 "Aufnahmeordner",

@@ -808,7 +808,7 @@
       $('#oQ').onchange = (e) => { S.q = +e.target.value; save(); };
       if ($('#oFmt')) $('#oFmt').onchange = (e) => { S.fmt = e.target.value; save(); };
     } else {
-      const folderTxt = desktop ? D.folder() : android ? T('Filmy/Paker') : webDir ? webDir.name : T('Pobrane pliki');
+      const folderTxt = desktop ? D.folder() : android ? (window.PakerFolderAndroid ? window.PakerFolderAndroid.dir() : '') : webDir ? webDir.name : T('Pobrane pliki');
       p.innerHTML = `<label class="fld">${esc(T('Odliczanie przed startem'))}${sel('oCount', [[0, T('Bez odliczania')], [3, '3 s'], [5, '5 s'], [10, '10 s']], S.countdown)}</label>
         <label class="fld">${esc(T('Zatrzymaj automatycznie po'))}${sel('oAuto', [[0, T('Bez limitu')], [1, '1 min'], [5, '5 min'], [10, '10 min'], [15, '15 min'], [30, '30 min'], [60, '1 h'], [120, '2 h']], S.autoStop)}</label>
         ${desktop ? chk('oSmall', T('Mały pasek sterowania podczas nagrywania'), S.small) + chk('oProtect', T('Ukryj okno programu na nagraniu'), S.protect) + chk('oCursor', T('Podświetlaj kursor myszy'), S.cursor) : ''}

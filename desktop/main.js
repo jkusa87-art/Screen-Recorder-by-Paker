@@ -9,6 +9,7 @@ protocol.registerSchemesAsPrivileged([
 ]);
 const fs = require('fs');
 const path = require('path');
+const saveDir = require('./paker-folder')('Nagrywanie ekranu', 'Screen Recorder', { get: () => cfg().folder, set: (d) => setCfg('folder', d) }); // Pobrane/Paker/<nazwa>, do zmiany w ustawieniach
 
 let win = null, overlay = null, curLang = '', closing = false;
 let chosen = { id: '', audio: false };
@@ -28,10 +29,7 @@ const CFG = () => path.join(app.getPath('userData'), 'config.json');
 function cfg() { try { return JSON.parse(fs.readFileSync(CFG(), 'utf8')); } catch { return {}; } }
 function setCfg(k, v) { const c = cfg(); c[k] = v; try { fs.writeFileSync(CFG(), JSON.stringify(c)); } catch { /* brak zapisu */ } }
 function folder() {
-  let f = cfg().folder;
-  if (!f) f = path.join(app.getPath('videos'), 'Paker');
-  try { fs.mkdirSync(f, { recursive: true }); } catch { /* później zgłosi błąd zapisu */ }
-  return f;
+  return saveDir();
 }
 function unique(dir, name) {
   const ext = path.extname(name), base = name.slice(0, name.length - ext.length);
@@ -186,12 +184,13 @@ else {
     setCfg('folder', r.filePaths[0]); return folder();
   });
   ipcMain.handle('list', () => {
-    const dir = folder();
-    try {
-      return fs.readdirSync(dir, { withFileTypes: true }).filter((d) => d.isFile() && isMedia(d.name))
-        .map((d) => { const p = path.join(dir, d.name); const st = fs.statSync(p); return { path: p, name: d.name, size: st.size, mtime: st.mtimeMs }; })
-        .sort((a, b) => b.mtime - a.mtime);
-    } catch { return []; }
+    /* nagrania z wcześniejszych wersji (Wideo/Paker) zostają na liście */
+    return [...new Set([folder(), path.join(app.getPath('videos'), 'Paker')])].flatMap((dir) => {
+      try {
+        return fs.readdirSync(dir, { withFileTypes: true }).filter((d) => d.isFile() && isMedia(d.name))
+          .map((d) => { const p = path.join(dir, d.name); const st = fs.statSync(p); return { path: p, name: d.name, size: st.size, mtime: st.mtimeMs }; });
+      } catch { return []; }
+    }).sort((a, b) => b.mtime - a.mtime);
   });
   ipcMain.handle('recOpen', async (e, name) => {
     const final = unique(folder(), path.basename(String(name)));

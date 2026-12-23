@@ -1,7 +1,6 @@
 package io.github.jkusa87art.recorder
 
 import android.content.ContentUris
-import android.content.ContentValues
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -13,6 +12,7 @@ import android.media.MediaMuxer
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
+import android.provider.DocumentsContract
 import android.provider.MediaStore
 import org.json.JSONArray
 import org.json.JSONObject
@@ -20,7 +20,7 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.nio.ByteBuffer
 
-/** Nagrania w Filmy/Paker (GIF-y w Obrazy/Paker): zapis, lista, miniatury, łączenie obrazu z dźwiękiem, przycinanie. */
+/** Nagrania w Pobrane/Paker/Nagrywanie ekranu albo w wybranym folderze: zapis, lista, miniatury, łączenie obrazu z dźwiękiem, przycinanie. */
 object Store {
     private val MEDIA = Regex("\\.(mp4|m4v|webm|mkv|3gp|gif)$", RegexOption.IGNORE_CASE)
 
@@ -32,21 +32,13 @@ object Store {
 
     /** Kopiuje plik do Galerii; zwraca adres (content:// albo file://) lub null. */
     fun publish(ctx: Context, src: File, name: String, mime: String): String? {
-        val image = mime.startsWith("image/")
         return try {
-            if (Build.VERSION.SDK_INT >= 29) {
-                val v = ContentValues().apply {
-                    put(MediaStore.MediaColumns.DISPLAY_NAME, name); put(MediaStore.MediaColumns.MIME_TYPE, mime)
-                    put(MediaStore.MediaColumns.RELATIVE_PATH, (if (image) Environment.DIRECTORY_PICTURES else Environment.DIRECTORY_MOVIES) + "/Paker")
-                    put(MediaStore.MediaColumns.IS_PENDING, 1)
-                }
-                val coll = if (image) MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY) else MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
-                val u = ctx.contentResolver.insert(coll, v) ?: return null
-                ctx.contentResolver.openOutputStream(u)?.use { out -> src.inputStream().use { it.copyTo(out, 1 shl 16) } }
-                v.clear(); v.put(MediaStore.MediaColumns.IS_PENDING, 0); ctx.contentResolver.update(u, v, null, null)
-                u.toString()
-            } else {
-                val dir = legacyDir(image)
+            val u = PakerFolder.save(ctx, name, mime) { out -> src.inputStream().use { it.copyTo(out, 1 shl 16) } }
+            if (u != null) u.toString()
+            else if (Build.VERSION.SDK_INT >= 29) null
+            else {
+                @Suppress("DEPRECATION")
+                val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), PakerFolder.sub(ctx)).apply { mkdirs() }
                 var f = File(dir, name); var k = 2
                 while (f.exists()) { f = File(dir, name.substringBeforeLast('.') + " ($k)." + name.substringAfterLast('.')); k++ }
                 src.copyTo(f)
@@ -70,22 +62,27 @@ object Store {
                     }
                 } catch (e: Exception) { /* brak dostępu */ }
             }
+            q(MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY), PakerFolder.relative(ctx), null)
+            /* nagrania z wcześniejszych wersji */
             q(MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY), Environment.DIRECTORY_MOVIES + "/Paker", null)
             q(MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY), Environment.DIRECTORY_PICTURES + "/Paker", " AND " + MediaStore.MediaColumns.MIME_TYPE + "='image/gif'")
         } else {
-            for (img in listOf(false, true)) {
-                legacyDir(img).listFiles()?.forEach { f ->
+            @Suppress("DEPRECATION")
+            val now = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), PakerFolder.sub(ctx))
+            for ((img, dir) in listOf(false to now, false to legacyDir(false), true to legacyDir(true))) {
+                dir.listFiles()?.forEach { f ->
                     if (f.isFile && MEDIA.containsMatchIn(f.name) && (!img || f.name.endsWith(".gif", true)))
                         out.add(JSONObject().put("uri", Uri.fromFile(f).toString()).put("name", f.name).put("size", f.length()).put("mtime", f.lastModified()))
                 }
             }
         }
+        for (f in PakerFolder.list(ctx)) if (MEDIA.containsMatchIn(f.name)) out.add(JSONObject().put("uri", f.uri.toString()).put("name", f.name).put("size", f.size).put("mtime", f.time))
         out.sortByDescending { it.getLong("mtime") }
         return JSONArray(out)
     }
 
     fun delete(ctx: Context, uri: Uri): Boolean = try {
-        if (uri.scheme == "file") File(uri.path ?: "").delete() else ctx.contentResolver.delete(uri, null, null) > 0
+        if (uri.scheme == "file") File(uri.path ?: "").delete() else if (DocumentsContract.isDocumentUri(ctx, uri)) DocumentsContract.deleteDocument(ctx.contentResolver, uri) else ctx.contentResolver.delete(uri, null, null) > 0
     } catch (e: Exception) { false }
 
     fun thumb(ctx: Context, uri: Uri): ByteArray? {

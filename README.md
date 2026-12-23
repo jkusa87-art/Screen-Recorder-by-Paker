@@ -79,7 +79,7 @@ Coś nie działa albo czegoś brakuje? **[Napisz albo nagraj wiadomość głosow
 - **Po nagraniu**: lista ostatnich nagrań z miniaturami (3 + „Pokaż więcej”), odtwarzanie, **przycinanie**, **zapis jako GIF**, zmiana nazwy, usuwanie, pokaż w folderze.
 - **Zrzut ekranu** (cały ekran, okno albo obszar) z **edycją przed wysłaniem**: strzałki, ramki, tekst, zakreślacz, kadrowanie, zamazywanie i zakrywanie. **Ukryj dane** samo zakrywa adresy e-mail, telefony i długie numery (np. konta, karty, PESEL) — wynik zawsze sprawdź przed wysłaniem.
 - **Kopiuj tekst z ekranu** (Ctrl+Alt+T): zaznacz fragment ekranu, a tekst trafi do schowka. Odczyt działa na Twoim urządzeniu, w 14 językach (polski i angielski od razu, słowniki pozostałych pobierają się przy pierwszym użyciu).
-- **Android**: nagrywanie ekranu telefonu z **dźwiękiem z telefonu** (Android 10+) i/lub **mikrofonem**, pauza i przyciski w powiadomieniu, przycinanie bez ponownego kodowania, GIF, udostępnianie; nagrania w Filmy/Paker.
+- **Android**: nagrywanie ekranu telefonu z **dźwiękiem z telefonu** (Android 10+) i/lub **mikrofonem**, pauza i przyciski w powiadomieniu, przycinanie bez ponownego kodowania, GIF, udostępnianie; nagrania w Pobrane/Paker/Nagrywanie ekranu.
 - Standard Paker: 14 języków, motyw jak w systemie / jasny / ciemny, animowana ikona, okno bez przewijania, pasek programów Paker na dole.
 
 ## Pobieranie

@@ -1,5 +1,5 @@
-## Nagrywanie ekranu by Paker / Screen Recorder by Paker 1.1.6
+## Nagrywanie ekranu by Paker / Screen Recorder by Paker 1.1.7
 
-**Pasek podczas nagrywania jest ponad dwa razy niższy i sporo węższy.** Czas, pauza, zatrzymanie, zrzut ekranu i rysowanie są teraz w jednym rzędzie z przyciskami okna. Kwadracik otwiera cały program, a pasek można przesunąć, łapiąc za czas.
+**Jeden folder na pliki.** Program domyślnie zapisuje w `Pobrane/Paker/Nagrywanie ekranu`. Inny folder wybierzesz w ustawieniach. Pliki zapisane wcześniej zostają tam, gdzie są. Starsze nagrania nadal widać na liście.
 
-**The bar shown while recording is less than half as tall and much narrower.** Time, pause, stop, screenshot and drawing now share one row with the window buttons. The square opens the full program; drag the bar by the timer.
+**One folder for your files.** The program saves to `Downloads/Paker/Screen Recorder` by default. You can choose another folder in the settings. Files saved earlier stay where they are. Older recordings stay on the list.

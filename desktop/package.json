@@ -1,6 +1,6 @@
 {
   "name": "screen-recorder-by-paker",
-  "version": "1.1.6",
+  "version": "1.1.7",
   "description": "Nagrywanie ekranu by Paker — darmowy program do nagrywania ekranu z dźwiękiem, kamerką i rysowaniem",
   "main": "main.js",
   "author": "PakerSoft (https://pakersoft.com)",
@@ -21,7 +21,7 @@
     "appId": "io.github.jkusa87art.recorder",
     "productName": "Screen Recorder by Paker",
     "executableName": "Screen Recorder by Paker",
-    "files": ["main.js", "preload.js", "overlay-preload.js", "app/**/*", "icon.png"],
+    "files": ["main.js", "paker-folder.js", "preload.js", "overlay-preload.js", "app/**/*", "icon.png"],
     "win": { "target": "dir", "icon": "build/icon.ico" },
     "linux": { "target": ["AppImage"], "icon": "icon.png", "category": "AudioVideo", "artifactName": "Recorder-Linux.${ext}" },
     "mac": {

@@ -79,7 +79,7 @@ Something not working or missing? **[Write or record a voice message](https://pa
 - **After recording**: recent recordings with thumbnails (3 + “Show more”), playback, **trim**, **save as GIF**, rename, delete, show in folder.
 - **Screenshots** (whole screen, window or area) with **editing before you share**: arrows, boxes, text, highlighter, crop, pixelate and cover. **Hide personal data** covers e-mail addresses, phone and long numbers automatically — always check the result before sending.
 - **Copy text from the screen** (Ctrl+Alt+T): select part of the screen and the text goes to the clipboard. Reading happens on your device, in 14 languages (Polish and English built in, other dictionaries are downloaded on first use).
-- **Android**: records the phone screen with **phone sound** (Android 10+) and/or **microphone**, pause and buttons in the notification, lossless trimming, GIF, sharing; recordings go to Movies/Paker.
+- **Android**: records the phone screen with **phone sound** (Android 10+) and/or **microphone**, pause and buttons in the notification, lossless trimming, GIF, sharing; recordings go to Download/Paker/Screen Recorder.
 - Paker standard: 14 languages, system / light / dark theme, animated icon, no-scroll window, Paker bar at the bottom.
 
 ## One-time Android migration from 1.0.0
