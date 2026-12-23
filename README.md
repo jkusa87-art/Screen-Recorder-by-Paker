@@ -31,6 +31,8 @@ Zawsze najnowsza wersja. Za darmo i bez konta.
 
 Windows może pokazać ostrzeżenie SmartScreen, bo pliki nie mają płatnego podpisu cyfrowego. Sumy kontrolne są w pliku `SHA256SUMS.txt` przy wydaniu.
 
+Bez instalowania: **[otwórz w przeglądarce](https://pakersoft.com/Screen-Recorder-by-Paker/)**.
+
 Wszystkie programy zainstalujesz i zaktualizujesz jednym kliknięciem w **[Menedżerze Paker](https://github.com/jkusa87-art/Paker-Menedzer)**.
 
 ## 💬 Uwagi i pomysły

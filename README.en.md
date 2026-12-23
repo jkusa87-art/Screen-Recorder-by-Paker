@@ -31,6 +31,8 @@ Always the latest version. Free, no account needed.
 
 Windows may show a SmartScreen warning because the files have no paid digital signature. Checksums are in `SHA256SUMS.txt` next to the release.
 
+No installation: **[open in the browser](https://pakersoft.com/Screen-Recorder-by-Paker/)**.
+
 Install and update every program with one click in **[Paker App Manager](https://github.com/jkusa87-art/Paker-Menedzer)**.
 
 ## 💬 Feedback and ideas
