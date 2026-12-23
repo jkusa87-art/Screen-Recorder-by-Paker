@@ -9,7 +9,7 @@ protocol.registerSchemesAsPrivileged([
 ]);
 const fs = require('fs');
 const path = require('path');
-const saveDir = require('./paker-folder')('Nagrywanie ekranu', 'Screen Recorder', { get: () => cfg().folder, set: (d) => setCfg('folder', d) }); // Pobrane/Paker/<nazwa>, do zmiany w ustawieniach
+const saveDir = require('./paker-folder')('Nagrywanie ekranu', 'Screen Recorder', { get: () => cfg().folder, set: (d) => setCfg('folder', d) }); // Pulpit/Paker/<nazwa>, do zmiany w ustawieniach
 
 let win = null, overlay = null, curLang = '', closing = false;
 let chosen = { id: '', audio: false };
