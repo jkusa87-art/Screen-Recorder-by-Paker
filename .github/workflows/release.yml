@@ -276,7 +276,8 @@ jobs:
           for ($n = 0; $n -lt 40 -and -not (Test-Path $bar); $n++) { Start-Sleep 1 }
           Remove-Item Env:PAKER_BAR_TEST
           $r = Get-Content $bar -Raw | ConvertFrom-Json; Write-Host (Get-Content $bar -Raw)
-          foreach ($k in 'pause','stop','shot','draw','expand','big') { if (-not $r.$k) { throw "Pasek nagrywania: $k niewidoczne" } }
+          foreach ($k in 'pause','stop','shot','draw','expand','big','free','thin') { if (-not $r.$k) { throw "Pasek nagrywania: $k niewidoczne" } }
+          foreach ($o in '', '-big') { Write-Host "EKRAN pasek$o $([Convert]::ToBase64String([IO.File]::ReadAllBytes("$bar$o.png")))" }
           Start-Sleep 3
           Get-Process ([IO.Path]::GetFileNameWithoutExtension($exe)) -ErrorAction SilentlyContinue | Stop-Process -Force
           Start-Process (($i.UninstallString).Trim('"')) -ArgumentList '/S' -Wait

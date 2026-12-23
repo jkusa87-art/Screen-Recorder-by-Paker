@@ -100,7 +100,10 @@
   const MODES = android ? [['screen', 'screen', 'Ekran']]
     : [['screen', 'screen', 'Ekran'], ['window', 'window', 'Okno'], ['region', 'region', 'Obszar'], ['camera', 'cam', 'Kamerka'], ['audio', 'audio', 'Tylko dźwięk']];
   const tb = (id, ico, key) => `<button type="button" class="ic" id="${id}" data-t="${esc(key)}">${ICO[ico]}</button>`;
+  /* Windows i Linux: własny pasek tytułowy, systemowe są tylko przyciski okna po prawej */
+  const ownTitle = !!(desktop && D.titleBar && D.platform() !== 'darwin');
   $('#app').innerHTML = `
+  ${ownTitle ? '<div id="wintitle"><img src="icon.png" alt=""><span></span></div>' : ''}
   <header>
     <button id="about" class="brand" type="button"><img class="anim" src="icon-anim.webp" alt=""><span id="appname"></span></button>
     <nav id="tools">
@@ -514,7 +517,7 @@
     /* odliczanie */
     setState('count');
     bigNow = false; html.classList.toggle('compact', small());
-    if (small()) D.compact(true, 560, 58);
+    if (small()) D.compact(true, 380, BAR_H);
     if (desktop && rec.drawable && dispInfo.display) D.overlayOpen(dispInfo.display.id, !!S.cursor);
     const n = opt.noCount ? 0 : +S.countdown || 0;
     for (let i = n; i > 0; i--) { if (state !== 'count') return; showCount(i); await sleep(1000); }
@@ -615,16 +618,24 @@
     renderBar(); renderStatus();
   }
   const html = document.documentElement;
+  const BAR_H = 30;
+  /* szerokość systemowych przycisków okna, żeby nie zasłoniły przycisków nagrywania */
+  const winBtns = () => { if (!ownTitle) return 0; try { const r = navigator.windowControlsOverlay.getTitlebarAreaRect(); if (r.width) return Math.max(90, Math.ceil(innerWidth - r.right)); } catch (e) { /* starszy system */ } return 140; };
+  if (ownTitle) {
+    const sync = () => { const c = getComputedStyle(html); D.titleBar(c.getPropertyValue('--bg2').trim(), c.getPropertyValue('--tx').trim(), html.classList.contains('compact') ? BAR_H : 32); $('#wintitle span').textContent = document.title; };
+    new MutationObserver(sync).observe(html, { attributes: true, attributeFilter: ['class', 'data-theme', 'lang'] });
+    new MutationObserver(sync).observe($('title') || document.head, { childList: true, characterData: true, subtree: true }); sync();
+  }
   /* „Pokaż okno programu” działa do końca tego nagrania, następne znów ma mały pasek */
   let bigNow = false;
   const small = () => !!(desktop && S.small && !bigNow);
   function showBig() { bigNow = true; D.compact(false); html.classList.remove('compact'); renderBar(); renderPanel(); }
   if (D && D.onBig) D.onBig(showBig);
   window.pakerBarTest = async () => { /* używa tylko próba przy budowaniu */
-    state = 'rec'; rec = { drawable: true, since: Date.now(), elapsed: 0 }; html.classList.add('compact'); D.compact(true, 560, 58); renderBar();
+    state = 'rec'; rec = { drawable: true, since: Date.now(), elapsed: 0 }; html.classList.add('compact'); D.compact(true, 380, BAR_H); renderBar();
     await sleep(1500); renderBar(); await sleep(500);
     const box = (id) => { const r = $(id).getBoundingClientRect(); return r.width > 0 && r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight && r.right <= innerWidth && $(id).contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); };
-    return { w: innerWidth, h: innerHeight, pause: box('#rbPause'), stop: box('#rbStop'), shot: box('#rbShot'), draw: box('#rbDrawOn'), expand: box('#rbBig') };
+    return { w: innerWidth, h: innerHeight, pause: box('#rbPause'), stop: box('#rbStop'), shot: box('#rbShot'), draw: box('#rbDrawOn'), expand: ownTitle || box('#rbBig'), free: $('#rbDrawOn').getBoundingClientRect().right <= innerWidth - winBtns(), thin: innerHeight <= 40, btns: winBtns(), outer: [outerWidth, outerHeight] };
   };
 
   /* pasek sterowania w trybie małego okna (komputer) */
@@ -643,7 +654,7 @@
         <button type="button" class="ic" id="rbShot" title="${esc(T('Zrzut ekranu'))}">${ICO.shot}</button>
         <span id="rbDraw" ${rec && rec.drawable ? '' : 'hidden'}><i class="sep"></i><button type="button" class="ic" id="rbDrawOn" title="${esc(T('Rysuj po ekranie'))}">${ICO.draw}</button>
         <span id="rbTools" hidden>${tools.map(([k, n]) => `<button type="button" class="ic" data-tool="${k}" title="${esc(T(n))}">${ICO[k]}</button>`).join('')}<input type="color" id="rbColor" value="${tool.color}" title="${esc(T('Kolor'))}"><button type="button" class="ic" id="rbClear" title="${esc(T('Wyczyść rysunek'))}">${ICO.erase}</button></span></span>
-        <i class="sep"></i><button type="button" class="ic" id="rbBig" title="${esc(T('Pokaż okno programu'))}">${ICO.expand}</button>`;
+        <button type="button" class="ic" id="rbBig" ${ownTitle ? 'hidden' : ''} title="${esc(T('Pokaż okno programu'))}">${ICO.expand}</button>`;
       $('#rbPause').onclick = pauseRec; $('#rbStop').onclick = stopRec; $('#rbShot').onclick = () => screenshot(true);
       if ($('#rbMic')) $('#rbMic').onclick = toggleMicMute;
       $('#rbDrawOn').onclick = () => setDraw(!tool.on);
@@ -662,8 +673,8 @@
     $$('[data-tool]', bar).forEach((x) => x.classList.toggle('on', tool.on && x.dataset.tool === tool.tool));
     const vis = Array.from(bar.children).filter((x) => !x.hidden && x.getClientRects().length);
     const last = vis[vis.length - 1];
-    const w = last ? Math.ceil(last.getBoundingClientRect().right - bar.getBoundingClientRect().left + 14) : 300;
-    if (bar.dataset.w !== String(w)) { bar.dataset.w = w; D.compactSize(w, 58); }
+    const w = last ? Math.ceil(last.getBoundingClientRect().right - bar.getBoundingClientRect().left + 8) + winBtns() : 300;
+    if (bar.dataset.w !== String(w)) { bar.dataset.w = w; D.compactSize(w, BAR_H); }
   }
   function setDraw(on) { if (!desktop || !rec || !rec.drawable) return; tool.on = !!on; D.overlayDraw(tool.on, tool.tool, tool.color); if (bar()) renderBar(); }
   const bar = () => !$('#recbar').hidden;
@@ -1178,7 +1189,7 @@
     if (state === 'idle') { D.closeNow(); return; }
     if (small()) { D.compact(false); html.classList.remove('compact'); }
     const r = await ask(T('Nagrywanie trwa'), T('Zatrzymać i zapisać nagranie przed zamknięciem?'), [T('Zapisz i zamknij'), T('Anuluj')]);
-    if (r === 0) { await stopRec(); D.closeNow(); } else if (small() && state !== 'idle') { html.classList.add('compact'); D.compact(true, 560, 58); }
+    if (r === 0) { await stopRec(); D.closeNow(); } else if (small() && state !== 'idle') { html.classList.add('compact'); D.compact(true, 380, BAR_H); }
   });
 
   /* ====================== start ====================== */

@@ -44,6 +44,8 @@ function createWindow() {
   win = new BrowserWindow({
     width: 1180, height: 760, minWidth: 360, minHeight: 64, backgroundColor: '#0d1526',
     title: appTitle(), icon: path.join(__dirname, 'icon.png'), show: false,
+    /* pasek tytułowy rysuje strona (32 px), dzięki temu podczas nagrywania przyciski okna mieszczą się w jednym rzędzie z resztą */
+    ...(process.platform === 'darwin' ? {} : { titleBarStyle: 'hidden', titleBarOverlay: { color: '#13203a', symbolColor: '#e8eef8', height: 32 } }),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: false, backgroundThrottling: false },
   });
   win.setContentProtection(protect);
@@ -283,9 +285,8 @@ else {
   });
 
   /* mały pasek sterowania podczas nagrywania */
-  /* Wymiary dotyczą wnętrza okna: pasek tytułowy Windows jest poza nimi, inaczej zasłaniałby przyciski. */
   const barSize = (w, h) => {
-    const W = Math.max(300, +w | 0), H = Math.max(48, +h | 0), o = win.getBounds(), c = win.getContentBounds();
+    const W = Math.max(200, +w | 0), H = Math.max(28, +h | 0), o = win.getBounds(), c = win.getContentBounds();
     const top = Math.max(0, c.y - o.y), mid = compactMid === null ? c.x + c.width / 2 : compactMid; compactMid = null;
     win.setContentBounds({ x: Math.round(mid - W / 2), y: o.y + top, width: W, height: H });
     const n = win.getContentBounds(); // skala ekranu potrafi zgubić kilka pikseli
@@ -299,9 +300,9 @@ else {
       if (win.isFullScreen()) win.setFullScreen(false);
       if (wasMax) win.unmaximize();
       compact = true; compactMid = d.x + d.width / 2;
-      win.setMinimumSize(300, 48);
-      win.setPosition(Math.round(d.x + d.width / 2 - 260), d.y + 8);
-      barSize(w || 520, h || 58);
+      win.setMinimumSize(200, 28);
+      win.setPosition(Math.round(d.x + d.width / 2 - 190), d.y + 4);
+      barSize(w || 380, h || 30);
       win.setAlwaysOnTop(true, 'screen-saver'); win.setSkipTaskbar(false);
     } else if (!on && compact) {
       compact = false; win.setAlwaysOnTop(false); win.setMinimumSize(360, 64);
@@ -312,6 +313,7 @@ else {
     }
   });
   ipcMain.on('compactSize', (e, w, h) => { if (win && compact && !win.isMaximized() && !win.isMinimized()) barSize(w, h); });
+  ipcMain.on('titleBar', (e, color, symbolColor, height) => { try { if (win && process.platform !== 'darwin') win.setTitleBarOverlay({ color, symbolColor, height }); } catch { /* system bez takiego paska */ } });
   ipcMain.on('protect', (e, on) => { protect = !!on; if (win) win.setContentProtection(protect); });
   ipcMain.on('minimize', () => { if (win) win.minimize(); });
   ipcMain.on('focusMain', () => { if (win) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); } });

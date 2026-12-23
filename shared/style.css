@@ -300,7 +300,7 @@ img.player { object-fit: contain; }
 #recbar input[type=color] { width: 30px; height: 28px; border: 1px solid var(--line); border-radius: 6px; padding: 1px; background: var(--card2); margin: 0 2px; vertical-align: middle; }
 #recbar #rbTools, #recbar #rbDraw { display: inline-flex; align-items: center; gap: 2px; }
 #recbar #rbTools[hidden], #recbar #rbDraw[hidden] { display: none; }
-html.compact header, html.compact #main, html.compact #status, html.compact #update, html.compact #paker-bar, html.compact #paker-ad, html.compact #paker-fb, html.compact #toast { display: none !important; }
+html.compact #wintitle, html.compact header, html.compact #main, html.compact #status, html.compact #update, html.compact #paker-bar, html.compact #paker-ad, html.compact #paker-fb, html.compact #toast { display: none !important; }
 html.compact.compact body { padding: 0 !important; } /* mocniejsze niż odstęp na wspólną belkę */
 html.compact #app { height: 100vh; }
 html.compact #recbar { position: fixed; inset: 0; z-index: 50; }
@@ -346,3 +346,15 @@ html.and .modes { display: none; }
 
 /* telefon: w pasku jest mało ikon, więc nazwa programu mieści się obok nich */
 html.and .brand { max-width: none; flex: 1 1 auto; min-width: 0; } html.and .brand span { display: block; white-space: normal; line-height: 1.15; text-align: left; } html.and #tools { flex: 0 0 auto; }
+
+/* ---------- własny pasek tytułowy (Windows, Linux) i cienki pasek nagrywania ---------- */
+#wintitle { flex: none; height: 32px; display: flex; align-items: center; gap: 8px; padding: 0 150px 0 10px; background: var(--bg2); font-size: 12px; white-space: nowrap; overflow: hidden; -webkit-app-region: drag; user-select: none; }
+#wintitle img { width: 16px; height: 16px; }
+html.compact #recbar { padding: 0 6px; gap: 1px; }
+#recbar .ic { width: 28px; height: 24px; border-radius: 6px; }
+#recbar .ic svg { width: 16px; height: 16px; }
+#recbar b { font-size: 13px; min-width: 42px; }
+#recbar #rbDot { width: 8px; height: 8px; margin: 0 5px 0 2px; }
+#recbar .sep { height: 14px; margin: 0 3px; }
+#recbar input[type=color] { width: 24px; height: 20px; }
+#recbar #rbTools, #recbar #rbDraw { gap: 1px; }

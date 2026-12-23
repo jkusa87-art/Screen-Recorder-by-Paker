@@ -27,6 +27,7 @@ contextBridge.exposeInMainWorld('paker', {
   capture: (id) => ipcRenderer.invoke('capture', String(id || '')),
   compact: (on, w, h) => ipcRenderer.send('compact', !!on, +w || 0, +h || 0),
   compactSize: (w, h) => ipcRenderer.send('compactSize', +w || 0, +h || 0),
+  titleBar: (c, s, h) => ipcRenderer.send('titleBar', String(c), String(s), +h || 32),
   protect: (on) => ipcRenderer.send('protect', !!on),
   minimize: () => ipcRenderer.send('minimize'),
   focusMain: () => ipcRenderer.send('focusMain'),
