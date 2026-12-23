@@ -270,6 +270,15 @@ jobs:
           if ($app.HasExited) { throw "Program zakończył się z kodem $($app.ExitCode)" }
           Stop-Process -Name ([IO.Path]::GetFileNameWithoutExtension($exe)) -Force
           Start-Sleep 2
+          # pasek nagrywania: przyciski widoczne w małym oknie, a powiększenie otwiera cały program
+          $bar = Join-Path $env:RUNNER_TEMP 'bar.json'; $env:PAKER_BAR_TEST = $bar
+          Start-Process $exe | Out-Null
+          for ($n = 0; $n -lt 40 -and -not (Test-Path $bar); $n++) { Start-Sleep 1 }
+          Remove-Item Env:PAKER_BAR_TEST
+          $r = Get-Content $bar -Raw | ConvertFrom-Json; Write-Host (Get-Content $bar -Raw)
+          foreach ($k in 'pause','stop','shot','draw','expand','big') { if (-not $r.$k) { throw "Pasek nagrywania: $k niewidoczne" } }
+          Start-Sleep 3
+          Get-Process ([IO.Path]::GetFileNameWithoutExtension($exe)) -ErrorAction SilentlyContinue | Stop-Process -Force
           Start-Process (($i.UninstallString).Trim('"')) -ArgumentList '/S' -Wait
           for ($n = 0; $n -lt 30 -and (Test-Path $key); $n++) { Start-Sleep 1 }
           if (Test-Path $key) { throw 'Odinstalowanie nie usunęło wpisu' }

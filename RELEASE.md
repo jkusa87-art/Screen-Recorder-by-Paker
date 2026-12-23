@@ -1,5 +1,5 @@
-## Nagrywanie ekranu by Paker / Screen Recorder by Paker 1.1.4
+## Nagrywanie ekranu by Paker / Screen Recorder by Paker 1.1.5
 
-Okno ustawień wygląda tak samo we wszystkich programach Paker: „System”, „Jasny”, „Ciemny”, a pod nimi „Język systemu” (domyślnie) i 14 języków z flagami. Napisy nie są ucinane.
+Pasek podczas nagrywania znów pokazuje przyciski: czas, pauzę, zatrzymanie, zrzut ekranu i rysowanie. Wcześniej był pusty i nagranie dało się zatrzymać dopiero po powiększeniu okna. Teraz powiększenie paska otwiera cały program.
 
-The settings window now looks the same in all Paker programs: “System”, “Light”, “Dark”, then “System language” (default) and 14 languages with flags. Labels are no longer cut off.
+The bar shown while recording has its buttons back: time, pause, stop, screenshot and drawing. It used to be empty, so you had to enlarge the window to stop. Maximizing the bar now opens the full program.

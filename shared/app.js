@@ -513,7 +513,8 @@
     mr.ondataavailable = (e) => { if (e.data && e.data.size) rec && rec.writer.write(e.data); };
     /* odliczanie */
     setState('count');
-    if (desktop && S.small) D.compact(true, 560, 58);
+    bigNow = false; html.classList.toggle('compact', small());
+    if (small()) D.compact(true, 560, 58);
     if (desktop && rec.drawable && dispInfo.display) D.overlayOpen(dispInfo.display.id, !!S.cursor);
     const n = opt.noCount ? 0 : +S.countdown || 0;
     for (let i = n; i > 0; i--) { if (state !== 'count') return; showCount(i); await sleep(1000); }
@@ -610,15 +611,26 @@
       }, 250);
     } else if (s === 'idle') $('#timer').textContent = '00:00';
     $('#timer').classList.toggle('live', s === 'rec');
-    html.classList.toggle('compact', desktop && S.small && busy);
+    html.classList.toggle('compact', small() && busy);
     renderBar(); renderStatus();
   }
   const html = document.documentElement;
+  /* „Pokaż okno programu” działa do końca tego nagrania, następne znów ma mały pasek */
+  let bigNow = false;
+  const small = () => !!(desktop && S.small && !bigNow);
+  function showBig() { bigNow = true; D.compact(false); html.classList.remove('compact'); renderBar(); renderPanel(); }
+  if (D && D.onBig) D.onBig(showBig);
+  window.pakerBarTest = async () => { /* używa tylko próba przy budowaniu */
+    state = 'rec'; rec = { drawable: true, since: Date.now(), elapsed: 0 }; html.classList.add('compact'); D.compact(true, 560, 58); renderBar();
+    await sleep(1500); renderBar(); await sleep(500);
+    const box = (id) => { const r = $(id).getBoundingClientRect(); return r.width > 0 && r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight && r.right <= innerWidth && $(id).contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); };
+    return { w: innerWidth, h: innerHeight, pause: box('#rbPause'), stop: box('#rbStop'), shot: box('#rbShot'), draw: box('#rbDrawOn'), expand: box('#rbBig') };
+  };
 
   /* pasek sterowania w trybie małego okna (komputer) */
   function renderBar() {
     const bar = $('#recbar');
-    const show = desktop && S.small && state !== 'idle';
+    const show = small() && state !== 'idle';
     bar.hidden = !show; if (!show) return;
     const t = C.fmtTime(android ? 0 : elapsed());
     if (!bar.dataset.built) {
@@ -638,7 +650,7 @@
       $$('[data-tool]', bar).forEach((x) => { x.onclick = () => { tool.tool = x.dataset.tool; setDraw(true); }; });
       $('#rbColor').oninput = (e) => { tool.color = e.target.value; setDraw(tool.on); };
       $('#rbClear').onclick = () => D.overlayClear();
-      $('#rbBig').onclick = () => { S.small = false; save(); D.compact(false); html.classList.remove('compact'); renderBar(); renderPanel(); };
+      $('#rbBig').onclick = showBig;
     }
     $('#rbTime').textContent = t;
     $('#rbDot').className = state === 'rec' ? 'live' : '';
@@ -1164,9 +1176,9 @@
   window.addEventListener('beforeunload', (e) => { if (web && state !== 'idle') { e.preventDefault(); e.returnValue = ''; } });
   if (D && D.onClose) D.onClose(async () => {
     if (state === 'idle') { D.closeNow(); return; }
-    if (S.small) { D.compact(false); }
+    if (small()) { D.compact(false); html.classList.remove('compact'); }
     const r = await ask(T('Nagrywanie trwa'), T('Zatrzymać i zapisać nagranie przed zamknięciem?'), [T('Zapisz i zamknij'), T('Anuluj')]);
-    if (r === 0) { await stopRec(); D.closeNow(); } else if (S.small && state !== 'idle') D.compact(true, 560, 58);
+    if (r === 0) { await stopRec(); D.closeNow(); } else if (small() && state !== 'idle') { html.classList.add('compact'); D.compact(true, 560, 58); }
   });
 
   /* ====================== start ====================== */

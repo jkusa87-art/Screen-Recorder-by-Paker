@@ -300,10 +300,10 @@ img.player { object-fit: contain; }
 #recbar input[type=color] { width: 30px; height: 28px; border: 1px solid var(--line); border-radius: 6px; padding: 1px; background: var(--card2); margin: 0 2px; vertical-align: middle; }
 #recbar #rbTools, #recbar #rbDraw { display: inline-flex; align-items: center; gap: 2px; }
 #recbar #rbTools[hidden], #recbar #rbDraw[hidden] { display: none; }
-html.compact header, html.compact #main, html.compact #status, html.compact #update, html.compact #paker-bar, html.compact #paker-ad, html.compact #toast { display: none !important; }
-html.compact body { padding: 0 !important; }
+html.compact header, html.compact #main, html.compact #status, html.compact #update, html.compact #paker-bar, html.compact #paker-ad, html.compact #paker-fb, html.compact #toast { display: none !important; }
+html.compact.compact body { padding: 0 !important; } /* mocniejsze niż odstęp na wspólną belkę */
 html.compact #app { height: 100vh; }
-html.compact #recbar { flex: 1; }
+html.compact #recbar { position: fixed; inset: 0; z-index: 50; }
 
 @media (max-width: 860px) {
   #main { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) minmax(0, 38%); padding: 8px; gap: 8px; }

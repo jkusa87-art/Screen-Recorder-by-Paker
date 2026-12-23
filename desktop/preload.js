@@ -37,6 +37,7 @@ contextBridge.exposeInMainWorld('paker', {
   overlayClear: () => ipcRenderer.send('overlayClear'),
   mediaUrl: (p) => 'media://file/?p=' + encodeURIComponent(String(p)),
   onHotkey: (cb) => { ipcRenderer.on('hotkey', (e, a) => cb(String(a))); },
+  onBig: (cb) => { ipcRenderer.on('bigReq', () => cb()); },
   onClose: (cb) => { ipcRenderer.on('closeReq', () => cb()); },
   closeNow: () => ipcRenderer.send('closeNow'),
 });

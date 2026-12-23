@@ -13,6 +13,7 @@ const path = require('path');
 let win = null, overlay = null, curLang = '', closing = false;
 let chosen = { id: '', audio: false };
 let normalBounds = null, compact = false, protect = true;
+let wasMax = false, compactMid = null;
 let cursorTimer = null, overlayDisplay = null, selectResolve = null, psb = -1;
 const OK_URL = /^(https?:|mailto:)/i;
 const MEDIA = ['mp4', 'webm', 'mkv', 'm4v', 'mov', 'gif', 'm4a', 'weba', 'ogg', 'mp3', 'wav'];
@@ -47,10 +48,25 @@ function createWindow() {
   });
   win.setContentProtection(protect);
   win.once('ready-to-show', () => { win.show(); });
+  /* próba w budowaniu: czy przyciski paska nagrywania mieszczą się w małym oknie */
+  if (process.env.PAKER_BAR_TEST) win.webContents.once('did-finish-load', async () => {
+    const out = process.env.PAKER_BAR_TEST, wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    try {
+      await wait(1500);
+      const r = await win.webContents.executeJavaScript('window.pakerBarTest()');
+      fs.writeFileSync(out + '.png', (await win.webContents.capturePage()).toPNG());
+      win.maximize(); await wait(1200);
+      r.big = await win.webContents.executeJavaScript("!document.documentElement.classList.contains('compact') && document.getElementById('recbar').hidden && document.querySelector('#main').getClientRects().length > 0");
+      fs.writeFileSync(out + '-big.png', (await win.webContents.capturePage()).toPNG());
+      fs.writeFileSync(out, JSON.stringify(r));
+    } catch (err) { fs.writeFileSync(out, JSON.stringify({ error: String(err) })); }
+    closing = true; app.quit();
+  });
   win.loadURL('app://recorder/index.html');
   win.webContents.setWindowOpenHandler(({ url }) => { if (OK_URL.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e, url) => { e.preventDefault(); if (OK_URL.test(url)) shell.openExternal(url); });
   win.on('close', (e) => { if (closing) return; e.preventDefault(); win.webContents.send('closeReq'); setTimeout(() => { if (win && !closing && win.webContents.isCrashed()) { closing = true; win.close(); } }, 2000); });
+  win.on('maximize', () => { if (compact) win.webContents.send('bigReq'); }); // powiększony pasek = pełne okno programu
   win.on('closed', () => { win = null; closeOverlay(); for (const w of BrowserWindow.getAllWindows()) w.destroy(); });
 }
 
@@ -267,24 +283,35 @@ else {
   });
 
   /* mały pasek sterowania podczas nagrywania */
+  /* Wymiary dotyczą wnętrza okna: pasek tytułowy Windows jest poza nimi, inaczej zasłaniałby przyciski. */
+  const barSize = (w, h) => {
+    const W = Math.max(300, +w | 0), H = Math.max(48, +h | 0), o = win.getBounds(), c = win.getContentBounds();
+    const top = Math.max(0, c.y - o.y), mid = compactMid === null ? c.x + c.width / 2 : compactMid; compactMid = null;
+    win.setContentBounds({ x: Math.round(mid - W / 2), y: o.y + top, width: W, height: H });
+    const n = win.getContentBounds(); // skala ekranu potrafi zgubić kilka pikseli
+    if (n.height < H || n.width < W) { const b = win.getBounds(); win.setBounds({ x: b.x, y: b.y, width: b.width + Math.max(0, W - n.width), height: b.height + Math.max(0, H - n.height) }); }
+  };
   ipcMain.on('compact', (e, on, w, h) => {
     if (!win) return;
     if (on && !compact) {
-      compact = true; normalBounds = win.getBounds();
-      if (win.isMaximized()) win.unmaximize();
+      wasMax = win.isMaximized(); normalBounds = win.getNormalBounds();
+      const d = screen.getDisplayMatching(win.getBounds()).workArea;
       if (win.isFullScreen()) win.setFullScreen(false);
-      const d = screen.getDisplayMatching(normalBounds).workArea;
-      const W = Math.max(300, +w || 520), H = Math.max(48, +h || 58);
+      if (wasMax) win.unmaximize();
+      compact = true; compactMid = d.x + d.width / 2;
       win.setMinimumSize(300, 48);
-      win.setBounds({ x: Math.round(d.x + (d.width - W) / 2), y: d.y + 8, width: W, height: H });
+      win.setPosition(Math.round(d.x + d.width / 2 - 260), d.y + 8);
+      barSize(w || 520, h || 58);
       win.setAlwaysOnTop(true, 'screen-saver'); win.setSkipTaskbar(false);
     } else if (!on && compact) {
       compact = false; win.setAlwaysOnTop(false); win.setMinimumSize(360, 64);
+      if (win.isMaximized()) win.unmaximize();
       if (normalBounds) win.setBounds(normalBounds);
+      if (wasMax) win.maximize();
       win.show(); win.focus();
     }
   });
-  ipcMain.on('compactSize', (e, w, h) => { if (win && compact) { const b = win.getBounds(); const W = Math.max(300, +w | 0), H = Math.max(48, +h | 0); win.setBounds({ x: Math.round(b.x + (b.width - W) / 2), y: b.y, width: W, height: H }); } });
+  ipcMain.on('compactSize', (e, w, h) => { if (win && compact && !win.isMaximized() && !win.isMinimized()) barSize(w, h); });
   ipcMain.on('protect', (e, on) => { protect = !!on; if (win) win.setContentProtection(protect); });
   ipcMain.on('minimize', () => { if (win) win.minimize(); });
   ipcMain.on('focusMain', () => { if (win) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); } });
