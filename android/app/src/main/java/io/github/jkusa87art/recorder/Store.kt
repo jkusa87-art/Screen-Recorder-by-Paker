@@ -34,7 +34,8 @@ object Store {
     fun publish(ctx: Context, src: File, name: String, mime: String): String? {
         return try {
             val u = PakerFolder.save(ctx, name, mime) { out -> src.inputStream().use { it.copyTo(out, 1 shl 16) } }
-            if (u != null) u.toString()
+            /* ten sam zapis adresu co na liście, żeby program rozpoznał świeże nagranie */
+            if (u != null) (if (u.authority == MediaStore.AUTHORITY) ContentUris.withAppendedId(MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY), ContentUris.parseId(u)) else u).toString()
             else if (Build.VERSION.SDK_INT >= 29) null
             else {
                 @Suppress("DEPRECATION")
