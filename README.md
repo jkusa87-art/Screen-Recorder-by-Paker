@@ -1,4 +1,67 @@
+<!-- PAKER:START -->
+<p align="center"><a href="https://pakersoft.com/?app=recorder"><img src=".github/readme/baner-pl.png" width="100%" alt="Nagrywanie ekranu by Paker – nagra ekran z dźwiękiem i kamerką"></a></p>
+
+<p align="center"><b>🇵🇱 Polski</b> &nbsp;|&nbsp; <a href="README.en.md">🇬🇧 English</a></p>
+
+<p align="center">
+  <a href="https://github.com/jkusa87-art/Screen-Recorder-by-Paker/releases/latest"><img src="https://img.shields.io/github/v/release/jkusa87-art/Screen-Recorder-by-Paker?label=pobierz&style=for-the-badge&color=f08a24" alt="Najnowsza wersja"></a>
+  <a href="https://github.com/jkusa87-art/Screen-Recorder-by-Paker/releases"><img src="https://img.shields.io/github/downloads/jkusa87-art/Screen-Recorder-by-Paker/total?label=pobrania&style=for-the-badge" alt="Liczba pobrań"></a>
+  <a href="LICENSE.txt"><img src="https://img.shields.io/badge/licencja-GPL%20v3-green?style=for-the-badge" alt="GPL v3"></a>
+  <img src="https://img.shields.io/badge/działa%20na-Windows%20%7C%20Android%20%7C%20Linux%20%7C%20macOS-blue?style=for-the-badge" alt="Windows | Android | Linux | macOS">
+  <a href="https://pakersoft.com/?app=recorder"><img src="https://img.shields.io/badge/strona-pakersoft.com-c2410c?style=for-the-badge" alt="pakersoft.com"></a>
+</p>
+
 # Nagrywanie ekranu by Paker
+
+**Nagra ekran z dźwiękiem i kamerką.**
+
+Wybierz, co nagrać: cały ekran, okno, zaznaczony obszar, samą kamerkę albo sam dźwięk. Włącz dźwięk systemu i mikrofon (z regulacją głośności i miernikiem), dodaj kamerkę w rogu i kliknij Nagrywaj. W trakcie nagrywania zostaje mały pasek sterowania, którego nie widać na nagraniu: pauza, stop, wyciszenie mikrofonu, zrzut ekranu i rysowanie po ekranie (pióro, zakreślacz, strzałka, ramka). Skróty Ctrl+Alt+R, Ctrl+Alt+P, Ctrl+Alt+S działają zawsze. Rozdzielczość do 4K, do 60 kl./s, MP4 albo WebM, odliczanie, automatyczne zatrzymanie i nagrywanie z harmonogramu. Gotowe nagrania przytniesz, zapiszesz jako GIF i otworzysz z listy ostatnich nagrań. Na Androidzie nagrasz ekran telefonu z dźwiękiem z telefonu i mikrofonem. Android 1.0.1: jednorazowa instalacja obok 1.0.0, nie aktualizacja. Zachowaj starą aplikację i sprawdź kopie nagrań przed jej usunięciem.
+
+## 📥 Pobierz
+
+Zawsze najnowsza wersja. Za darmo i bez konta.
+
+| System | Plik |
+|---|---|
+| **Windows 10 i 11** | [`Recorder-Windows.exe`](https://github.com/jkusa87-art/Screen-Recorder-by-Paker/releases/latest/download/Recorder-Windows.exe) |
+| **Android** | [`Recorder-Android-Paker.apk`](https://github.com/jkusa87-art/Screen-Recorder-by-Paker/releases/latest/download/Recorder-Android-Paker.apk) |
+| **Linux** | [`Recorder-Linux.AppImage`](https://github.com/jkusa87-art/Screen-Recorder-by-Paker/releases/latest/download/Recorder-Linux.AppImage) |
+| **macOS** | [`Recorder-macOS-AppleSilicon.dmg`](https://github.com/jkusa87-art/Screen-Recorder-by-Paker/releases/latest/download/Recorder-macOS-AppleSilicon.dmg) |
+| **macOS** | [`Recorder-macOS-Intel.dmg`](https://github.com/jkusa87-art/Screen-Recorder-by-Paker/releases/latest/download/Recorder-macOS-Intel.dmg) |
+
+Windows może pokazać ostrzeżenie SmartScreen, bo pliki nie mają płatnego podpisu cyfrowego. Sumy kontrolne są w pliku `SHA256SUMS.txt` przy wydaniu.
+
+Wszystkie programy zainstalujesz i zaktualizujesz jednym kliknięciem w **[Menedżerze Paker](https://github.com/jkusa87-art/Paker-Menedzer)**.
+
+## 💬 Uwagi i pomysły
+
+Coś nie działa albo czegoś brakuje? **[Napisz albo nagraj wiadomość głosową](https://pakersoft.com/feedback/index.html#app=recorder&lang=pl)**. Możesz też pisać na pakersoft@gmail.com.
+
+[Prywatność](PRIVACY.md) · [Bezpieczeństwo](SECURITY.md) · [Licencja GNU GPL v3](LICENSE.txt) · [Składniki](NOTICE.md)
+
+## 🧰 Inne programy Paker
+
+<p align="center">
+  <a href="https://pakersoft.com/?app=paker"><img src="https://pakersoft.com/banner/paker.png" width="48" height="48" alt="Paker" title="Paker"></a>
+  <a href="https://pakersoft.com/?app=pdf-reader"><img src="https://pakersoft.com/banner/pdf-reader.png" width="48" height="48" alt="Czytnik PDF by Paker" title="Czytnik PDF by Paker"></a>
+  <a href="https://pakersoft.com/?app=pdf-editor"><img src="https://pakersoft.com/banner/pdf-editor.png" width="48" height="48" alt="Edytor PDF by Paker" title="Edytor PDF by Paker"></a>
+  <a href="https://pakersoft.com/?app=office"><img src="https://pakersoft.com/banner/office.png" width="48" height="48" alt="Office by Paker" title="Office by Paker"></a>
+  <a href="https://pakersoft.com/?app=print-to-pdf"><img src="https://pakersoft.com/banner/print-to-pdf.png" width="48" height="48" alt="Drukuj do PDF by Paker" title="Drukuj do PDF by Paker"></a>
+  <a href="https://pakersoft.com/?app=photo"><img src="https://pakersoft.com/banner/photo.png" width="48" height="48" alt="Przeglądarka i Edytor Zdjęć by Paker" title="Przeglądarka i Edytor Zdjęć by Paker"></a>
+  <a href="https://pakersoft.com/?app=video"><img src="https://pakersoft.com/banner/video.png" width="48" height="48" alt="Całe Twoje Wideo by Paker" title="Całe Twoje Wideo by Paker"></a>
+  <a href="https://pakersoft.com/?app=music"><img src="https://pakersoft.com/banner/music.png" width="48" height="48" alt="Cała Twoja Muzyka by Paker" title="Cała Twoja Muzyka by Paker"></a>
+  <a href="https://pakersoft.com/?app=radio"><img src="https://pakersoft.com/banner/radio.png" width="48" height="48" alt="Radio by Paker" title="Radio by Paker"></a>
+  <a href="https://pakersoft.com/?app=iptv"><img src="https://pakersoft.com/banner/iptv.png" width="48" height="48" alt="IPTV by Paker" title="IPTV by Paker"></a>
+  <a href="https://pakersoft.com/?app=wifi-scanner"><img src="https://pakersoft.com/banner/wifi-scanner.png" width="48" height="48" alt="Skaner Wi-Fi by Paker" title="Skaner Wi-Fi by Paker"></a>
+  <a href="https://pakersoft.com/?app=remote"><img src="https://pakersoft.com/banner/remote.png" width="48" height="48" alt="Pomoc Zdalna by Paker" title="Pomoc Zdalna by Paker"></a>
+  <a href="https://pakersoft.com/?app=hardcheck"><img src="https://pakersoft.com/banner/hardcheck.png" width="48" height="48" alt="HardCheck by Paker" title="HardCheck by Paker"></a>
+  <a href="https://pakersoft.com/?app=qr"><img src="https://pakersoft.com/banner/qr.png" width="48" height="48" alt="QR Skaner i Generator by Paker" title="QR Skaner i Generator by Paker"></a>
+</p>
+<p align="center"><a href="https://pakersoft.com/"><b>Zobacz wszystkie na pakersoft.com</b></a></p>
+
+<!-- PAKER:KONIEC -->
+
+---
 
 **Nagra ekran z dźwiękiem i kamerką** — darmowy zamiennik **OBS, Bandicam i ShareX** z rodziny programów Paker dla **Windows, Androida, Linuxa, macOS i przeglądarki**. Bez konta, bez znaku wodnego i bez limitu czasu; nagrania zostają na Twoim urządzeniu. [English](README.en.md)
 
