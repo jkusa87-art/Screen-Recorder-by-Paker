@@ -358,3 +358,5 @@ html.compact #recbar { padding: 0 6px; gap: 1px; }
 #recbar .sep { height: 14px; margin: 0 3px; }
 #recbar input[type=color] { width: 24px; height: 20px; }
 #recbar #rbTools, #recbar #rbDraw { gap: 1px; }
+/* przeglądarka w telefonie: bez ekranu do nagrania nie ma też zrzutów ani skrótów */
+.phoneweb #bShot, .phoneweb #bText, .phoneweb #bKeys, .phoneweb #sysBox { display: none; }

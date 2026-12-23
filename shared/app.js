@@ -81,6 +81,8 @@
   };
   const S = Object.assign({}, DEF, store.get('set', {}));
   if (android && !['screen'].includes(S.mode)) S.mode = 'screen';
+  /* przeglądarka w telefonie nie nagrywa ekranu – zostaje kamerka i dźwięk */
+  if (!android && !canDisplay) { if (!['camera', 'audio'].includes(S.mode)) S.mode = 'camera'; S.sys = false; if (!store.get('set', null)) S.mic = true; document.documentElement.classList.add('phoneweb'); }
   const save = () => store.set('set', S);
 
   /* ====================== stan ====================== */
@@ -98,7 +100,7 @@
 
   /* ====================== szkielet ====================== */
   const MODES = android ? [['screen', 'screen', 'Ekran']]
-    : [['screen', 'screen', 'Ekran'], ['window', 'window', 'Okno'], ['region', 'region', 'Obszar'], ['camera', 'cam', 'Kamerka'], ['audio', 'audio', 'Tylko dźwięk']];
+    : [['screen', 'screen', 'Ekran'], ['window', 'window', 'Okno'], ['region', 'region', 'Obszar'], ['camera', 'cam', 'Kamerka'], ['audio', 'audio', 'Tylko dźwięk']].filter((m) => canDisplay || m[0] === 'camera' || m[0] === 'audio');
   const tb = (id, ico, key) => `<button type="button" class="ic" id="${id}" data-t="${esc(key)}">${ICO[ico]}</button>`;
   /* Windows i Linux: własny pasek tytułowy, systemowe są tylko przyciski okna po prawej */
   const ownTitle = !!(desktop && D.titleBar && D.platform() !== 'darwin');
@@ -771,10 +773,10 @@
       }
       const sysOk = !(desktop && PLATFORM === 'linux');
       const mics = canMedia ? await devices('audioinput') : [];
-      p.innerHTML = `${chk('oSys', T('Dźwięk systemu (to, co słychać z głośników)'), S.sys && sysOk, !sysOk)}
+      p.innerHTML = `<div id="sysBox">${chk('oSys', T('Dźwięk systemu (to, co słychać z głośników)'), S.sys && sysOk, !sysOk)}
         ${slider('oSysVol', T('Głośność'), S.sysVol, 0, 200, '%', true)}
         ${!sysOk ? `<p class="hint">${esc(T('Na Linuksie dźwięk systemu nie jest obsługiwany.'))}</p>` : web ? `<p class="hint">${esc(T('W oknie udostępniania zaznacz „Udostępnij dźwięk”.'))}</p>` : ''}
-        <hr>${chk('oMic', T('Mikrofon'), S.mic, !canMedia)}
+        <hr></div>${chk('oMic', T('Mikrofon'), S.mic, !canMedia)}
         <label class="fld">${sel('oMicId', [['', T('Domyślny mikrofon')]].concat(mics.filter((d) => d.deviceId && d.deviceId !== 'default').map((d, i) => [d.deviceId, d.label || T('Mikrofon {n}', { n: i + 1 })])), S.micId)}</label>
         ${slider('oMicVol', T('Głośność'), S.micVol, 0, 200, '%', true)}
         ${chk('oNoise', T('Redukcja szumów i echa'), S.noise)}`;
