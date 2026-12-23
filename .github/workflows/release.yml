@@ -318,7 +318,11 @@ jobs:
 
   publish:
     needs: [version, android, linux, windows, macos]
-    if: needs.version.outputs.release == 'true' && github.event_name == 'push'
+    # Gdy GitHub nie przydzieli komputera Mac (zadanie anulowane), wydanie nie czeka: dla macOS zostają pliki z poprzedniej wersji.
+    if: >-
+      always() && (needs.version.outputs.release == 'true' && github.event_name == 'push') &&
+      needs.version.result == 'success' && needs.android.result == 'success' && needs.linux.result == 'success' && needs.windows.result == 'success' &&
+      (needs.macos.result == 'success' || needs.macos.result == 'cancelled')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -328,6 +332,16 @@ jobs:
         with:
           path: dist
           merge-multiple: true
+      - name: Pliki Apple z poprzedniej wersji
+        if: needs.macos.result == 'cancelled'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          old=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
+          mkdir -p dist
+          ls dist/Recorder-macOS-*.dmg >/dev/null 2>&1 || gh release download "$old" --repo "$GITHUB_REPOSITORY" --dir dist --pattern 'Recorder-macOS-*.dmg'
+          printf '\nmacOS: w tym wydaniu są pliki z wersji %s. / macOS: this release carries the files from version %s.\n' "${old#v}" "${old#v}" >> RELEASE.md
       - name: Opublikuj atomowo kompletny zestaw
         env:
           GH_TOKEN: ${{ github.token }}

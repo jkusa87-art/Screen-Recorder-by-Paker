@@ -360,3 +360,6 @@ html.compact #recbar { padding: 0 6px; gap: 1px; }
 #recbar #rbTools, #recbar #rbDraw { gap: 1px; }
 /* przeglądarka w telefonie: bez ekranu do nagrania nie ma też zrzutów ani skrótów */
 .phoneweb #bShot, .phoneweb #bText, .phoneweb #bKeys, .phoneweb #sysBox { display: none; }
+
+/* telefon trzymany bokiem: tekst i przycisk zamiast obrazka */
+@media (max-height: 420px) and (min-width: 560px) { #pvEmpty img, .welcome img.anim.big { display: none; } #pvEmpty, #empty { padding: 4px; } #pvEmpty .row, .welcome .row { margin-top: 2px; } .welcome { gap: 4px; } }

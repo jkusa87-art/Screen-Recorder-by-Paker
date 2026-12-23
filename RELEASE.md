@@ -1,5 +1,5 @@
-## Nagrywanie ekranu by Paker / Screen Recorder by Paker 1.1.7
+## Nagrywanie ekranu by Paker / Screen Recorder by Paker 1.1.8
 
-**Jeden folder na pliki.** Program domyślnie zapisuje w `Pulpit\Paker\Nagrywanie ekranu` (na telefonie `Pobrane/Paker/Nagrywanie ekranu`). Inny folder wybierzesz w ustawieniach. Pliki zapisane wcześniej zostają tam, gdzie są. Starsze nagrania nadal widać na liście.
+Na telefonie trzymanym bokiem ekran startowy mieści się w całości i nic nie jest ucięte. Pasek na dole ma pełny napis „Zobacz na PakerSoft.com” w języku programu, a w wąskim oknie „PakerSoft.com”. Widać go także na telefonie trzymanym bokiem.
 
-**One folder for your files.** The program saves to `Desktop\Paker\Screen Recorder` (on a phone `Downloads/Paker/Screen Recorder`) by default. You can choose another folder in the settings. Files saved earlier stay where they are. Older recordings stay on the list.
+On a phone held sideways the start screen fits completely and nothing is cut off. The bar at the bottom now says “See on PakerSoft.com” in the program’s language, or “PakerSoft.com” in a narrow window. It also stays visible on a phone held sideways.
