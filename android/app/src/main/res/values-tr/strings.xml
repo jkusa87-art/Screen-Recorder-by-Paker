@@ -11,4 +11,11 @@
     <string name="n_pause">Duraklat</string>
     <string name="n_resume">Devam et</string>
     <string name="n_stop">Durdur</string>
+    <string name="n_saved">Kayıt kaydedildi. Açmak için dokunun.</string>
+    <string name="n_off_t">Bildirimleri açın</string>
+    <string name="n_off_x">Kayıt sırasında bildirimde Duraklat ve Durdur düğmeleri olur. Bildirim olmadan yalnızca üstteki kırmızı simgeyle durdurabilirsiniz.</string>
+    <string name="n_on">Aç</string>
+    <string name="n_without">Şimdi değil</string>
+    <string name="o_t">Kayıttan sonra uygulamaya dön</string>
+    <string name="o_x">“Diğer uygulamaların üzerinde göster” izni verin; üstteki kırmızı simgeyle durdurunca uygulama kendiliğinden açılır.</string>
 </resources>

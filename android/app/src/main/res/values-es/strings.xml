@@ -11,4 +11,11 @@
     <string name="n_pause">Pausa</string>
     <string name="n_resume">Reanudar</string>
     <string name="n_stop">Detener</string>
+    <string name="n_saved">Grabación guardada. Toca para abrir.</string>
+    <string name="n_off_t">Activa las notificaciones</string>
+    <string name="n_off_x">Durante la grabación, la notificación tiene los botones Pausa y Detener. Sin ella solo puedes parar desde el icono rojo de arriba.</string>
+    <string name="n_on">Activar</string>
+    <string name="n_without">Ahora no</string>
+    <string name="o_t">Volver a la app al terminar</string>
+    <string name="o_x">Permite «Mostrar sobre otras apps» y la app se abrirá sola al parar con el icono rojo de arriba.</string>
 </resources>

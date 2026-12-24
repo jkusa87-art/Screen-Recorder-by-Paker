@@ -11,4 +11,11 @@
     <string name="n_pause">Пауза</string>
     <string name="n_resume">Продолжить</string>
     <string name="n_stop">Остановить</string>
+    <string name="n_saved">Запись сохранена. Нажмите, чтобы открыть.</string>
+    <string name="n_off_t">Включите уведомления</string>
+    <string name="n_off_x">Во время записи в уведомлении есть кнопки «Пауза» и «Стоп». Без него запись останавливает только красный значок вверху.</string>
+    <string name="n_on">Включить</string>
+    <string name="n_without">Не сейчас</string>
+    <string name="o_t">Возврат в программу после записи</string>
+    <string name="o_x">Разрешите «Показывать поверх других приложений», и программа откроется сама после остановки красным значком вверху.</string>
 </resources>

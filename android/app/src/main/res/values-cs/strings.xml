@@ -11,4 +11,11 @@
     <string name="n_pause">Pauza</string>
     <string name="n_resume">Pokračovat</string>
     <string name="n_stop">Zastavit</string>
+    <string name="n_saved">Nahrávka uložena. Klepnutím otevřete.</string>
+    <string name="n_off_t">Zapněte oznámení</string>
+    <string name="n_off_x">Při nahrávání jsou v oznámení tlačítka Pauza a Zastavit. Bez něj lze nahrávání zastavit jen červenou ikonou nahoře.</string>
+    <string name="n_on">Zapnout</string>
+    <string name="n_without">Teď ne</string>
+    <string name="o_t">Návrat do aplikace po nahrávání</string>
+    <string name="o_x">Povolte „Zobrazení přes ostatní aplikace“ a aplikace se po zastavení červenou ikonou nahoře sama otevře.</string>
 </resources>

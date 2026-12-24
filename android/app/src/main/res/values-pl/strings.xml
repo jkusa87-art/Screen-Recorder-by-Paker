@@ -11,4 +11,11 @@
     <string name="n_pause">Pauza</string>
     <string name="n_resume">Wznów</string>
     <string name="n_stop">Zatrzymaj</string>
+    <string name="n_saved">Nagranie zapisane. Dotknij, aby otworzyć.</string>
+    <string name="n_off_t">Włącz powiadomienia</string>
+    <string name="n_off_x">Podczas nagrywania w powiadomieniu są przyciski Pauza i Zatrzymaj. Bez niego nagrywanie zatrzymasz tylko czerwoną ikoną u góry.</string>
+    <string name="n_on">Włącz</string>
+    <string name="n_without">Nie teraz</string>
+    <string name="o_t">Powrót do programu po nagraniu</string>
+    <string name="o_x">Zezwól na „Wyświetlanie nad innymi aplikacjami”, a program sam się otworzy, gdy zatrzymasz nagrywanie czerwoną ikoną u góry.</string>
 </resources>

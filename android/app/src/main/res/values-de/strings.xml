@@ -11,4 +11,11 @@
     <string name="n_pause">Pause</string>
     <string name="n_resume">Fortsetzen</string>
     <string name="n_stop">Stopp</string>
+    <string name="n_saved">Aufnahme gespeichert. Zum Öffnen tippen.</string>
+    <string name="n_off_t">Benachrichtigungen einschalten</string>
+    <string name="n_off_x">Während der Aufnahme zeigt die Benachrichtigung die Tasten Pause und Stopp. Ohne sie geht das Stoppen nur über das rote Symbol oben.</string>
+    <string name="n_on">Einschalten</string>
+    <string name="n_without">Jetzt nicht</string>
+    <string name="o_t">Nach der Aufnahme zur App zurück</string>
+    <string name="o_x">Erlauben Sie „Über anderen Apps einblenden“, dann öffnet sich die App nach dem Stoppen über das rote Symbol von selbst.</string>
 </resources>

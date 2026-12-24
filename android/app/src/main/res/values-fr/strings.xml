@@ -11,4 +11,11 @@
     <string name="n_pause">Pause</string>
     <string name="n_resume">Reprendre</string>
     <string name="n_stop">Arrêter</string>
+    <string name="n_saved">Enregistrement terminé. Touchez pour ouvrir.</string>
+    <string name="n_off_t">Activez les notifications</string>
+    <string name="n_off_x">Pendant l’enregistrement, la notification affiche Pause et Arrêter. Sans elle, l’arrêt se fait seulement par l’icône rouge en haut.</string>
+    <string name="n_on">Activer</string>
+    <string name="n_without">Pas maintenant</string>
+    <string name="o_t">Retour à l’application après l’enregistrement</string>
+    <string name="o_x">Autorisez « Affichage par-dessus d’autres applis » : l’application s’ouvrira seule après l’arrêt par l’icône rouge en haut.</string>
 </resources>

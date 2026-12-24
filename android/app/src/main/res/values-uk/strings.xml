@@ -11,4 +11,11 @@
     <string name="n_pause">Пауза</string>
     <string name="n_resume">Продовжити</string>
     <string name="n_stop">Зупинити</string>
+    <string name="n_saved">Запис збережено. Торкніться, щоб відкрити.</string>
+    <string name="n_off_t">Увімкніть сповіщення</string>
+    <string name="n_off_x">Під час запису в сповіщенні є кнопки «Пауза» та «Стоп». Без нього запис зупиняє лише червоний значок угорі.</string>
+    <string name="n_on">Увімкнути</string>
+    <string name="n_without">Не зараз</string>
+    <string name="o_t">Повернення до програми після запису</string>
+    <string name="o_x">Дозвольте «Показ поверх інших програм», і програма відкриється сама після зупинки червоним значком угорі.</string>
 </resources>

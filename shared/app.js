@@ -109,7 +109,7 @@
   <header>
     <button id="about" class="brand" type="button"><img class="anim" src="icon-anim.webp" alt=""><span id="appname"></span></button>
     <nav id="tools">
-      ${tb('bLib', 'lib', 'Nagrania')}${android ? '' : tb('bShot', 'shot', 'Zrzut ekranu')}${android ? '' : tb('bText', 'ocr', 'Kopiuj tekst z ekranu')}${android ? '' : tb('bSched', 'clock', 'Nagrywanie z harmonogramu')}
+      ${android ? '' : tb('bLib', 'lib', 'Nagrania')}${android ? '' : tb('bShot', 'shot', 'Zrzut ekranu')}${android ? '' : tb('bText', 'ocr', 'Kopiuj tekst z ekranu')}${android ? '' : tb('bSched', 'clock', 'Nagrywanie z harmonogramu')}
       ${desktop ? tb('bFolder', 'folder', 'Otwórz folder z nagraniami') : ''}${android ? '' : tb('bKeys', 'keys', 'Skróty klawiszowe')}
     </nav>
   </header>
@@ -129,6 +129,7 @@
         <button type="button" id="bPause" class="ic big" hidden>${ICO.pause}</button>
         <div id="timer">00:00</div>
         <div id="meters"></div>
+        ${android ? `<button type="button" id="bLib" class="btn off">${ICO.lib}<span>${esc(T('Nagrania'))}</span></button>` : ''}
       </div>
       <div id="lib"></div>
     </section>

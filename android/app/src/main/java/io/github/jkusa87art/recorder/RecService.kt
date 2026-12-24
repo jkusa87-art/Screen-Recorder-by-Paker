@@ -58,7 +58,7 @@ object RecState {
 class RecService : Service() {
     companion object {
         const val ACTION_START = "start"; const val ACTION_PAUSE = "pause"; const val ACTION_RESUME = "resume"; const val ACTION_STOP = "stop"
-        const val CHANNEL = "rec"; const val NID = 7
+        const val CHANNEL = "rec2"; const val DONE = "done"; const val NID = 7; const val NID_DONE = 8
     }
     private val h = Handler(Looper.getMainLooper())
     private var projection: MediaProjection? = null
@@ -220,7 +220,7 @@ class RecService : Service() {
             }
             listOfNotNull(videoTmp, audioTmp, File(cacheDir, "rec-final.mp4")).forEach { it.delete() }
             h.post {
-                if (result != null) RecState.last = result else RecState.error = "Nie udało się zapisać nagrania."
+                if (result != null) { RecState.last = result; comeBack() } else RecState.error = "Nie udało się zapisać nagrania."
                 RecState.state = "idle"; quit()
             }
         }.start()
@@ -245,11 +245,30 @@ class RecService : Service() {
     private fun channel() {
         if (Build.VERSION.SDK_INT >= 26) {
             val nm = getSystemService(NotificationManager::class.java)
-            nm.createNotificationChannel(NotificationChannel(CHANNEL, getString(R.string.n_channel), NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false) })
+            nm.deleteNotificationChannel("rec") // stary, cichy kanał
+            nm.createNotificationChannel(NotificationChannel(CHANNEL, getString(R.string.n_channel), NotificationManager.IMPORTANCE_DEFAULT).apply { setShowBadge(false); setSound(null, null); enableVibration(false); lockscreenVisibility = Notification.VISIBILITY_PUBLIC })
+            nm.createNotificationChannel(NotificationChannel(DONE, getString(R.string.app_name), NotificationManager.IMPORTANCE_HIGH).apply { setSound(null, null) })
         }
     }
     private fun pi(action: String, req: Int): PendingIntent =
         PendingIntent.getService(this, req, Intent(this, RecService::class.java).setAction(action), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+    /** Zatrzymanie przez okno programu: nagranie się zapisuje, a program od razu wraca na ekran. */
+    private fun stopAndOpen(): PendingIntent =
+        PendingIntent.getActivity(this, 5, Intent(this, MainActivity::class.java).setAction(MainActivity.STOP).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+    /** Po zapisaniu: otwórz program, a gdy Android na to nie pozwala, pokaż powiadomienie, które go otwiera. */
+    private fun comeBack() {
+        if (MainActivity.visible) return
+        val i = Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        try { startActivity(i) } catch (e: Exception) { /* pokażemy powiadomienie */ }
+        val app = applicationContext
+        Handler(Looper.getMainLooper()).postDelayed({
+            if (!MainActivity.visible) try {
+                val b = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(app, DONE) else @Suppress("DEPRECATION") Notification.Builder(app)
+                app.getSystemService(NotificationManager::class.java).notify(NID_DONE, b.setSmallIcon(android.R.drawable.presence_video_online).setContentTitle(app.getString(R.string.app_name)).setContentText(app.getString(R.string.n_saved)).setAutoCancel(true)
+                    .setContentIntent(PendingIntent.getActivity(app, 6, i, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)).build())
+            } catch (e: Exception) { /* bez powiadomień */ }
+        }, 1200)
+    }
     private fun note(text: String): Notification {
         val b = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, CHANNEL) else @Suppress("DEPRECATION") Notification.Builder(this)
         b.setSmallIcon(android.R.drawable.presence_video_online).setContentTitle(getString(R.string.app_name)).setContentText(text).setOngoing(true).setOnlyAlertOnce(true)
@@ -257,7 +276,10 @@ class RecService : Service() {
         val st = RecState.state
         if (st == "rec") b.addAction(Notification.Action.Builder(null, getString(R.string.n_pause), pi(ACTION_PAUSE, 2)).build())
         if (st == "pause") b.addAction(Notification.Action.Builder(null, getString(R.string.n_resume), pi(ACTION_RESUME, 3)).build())
-        if (st == "rec" || st == "pause" || st == "count") b.addAction(Notification.Action.Builder(null, getString(R.string.n_stop), pi(ACTION_STOP, 4)).build())
+        if (st == "rec" || st == "pause" || st == "count") b.addAction(Notification.Action.Builder(null, getString(R.string.n_stop), if (st == "count") pi(ACTION_STOP, 4) else stopAndOpen()).build())
+        if (Build.VERSION.SDK_INT >= 31) b.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
+        b.setCategory(Notification.CATEGORY_SERVICE).setVisibility(Notification.VISIBILITY_PUBLIC).setColor(0xFFE5323B.toInt())
+        if (st == "rec") b.setUsesChronometer(true).setShowWhen(true).setWhen(System.currentTimeMillis() - RecState.elapsed())
         return b.build()
     }
     private fun notify(text: String) { try { getSystemService(NotificationManager::class.java).notify(NID, note(text)) } catch (e: Exception) { /* bez powiadomień */ } }

@@ -11,4 +11,11 @@
     <string name="n_pause">暂停</string>
     <string name="n_resume">继续</string>
     <string name="n_stop">停止</string>
+    <string name="n_saved">录像已保存，点按即可打开。</string>
+    <string name="n_off_t">请打开通知</string>
+    <string name="n_off_x">录制时通知中有“暂停”和“停止”按钮。没有通知时只能通过顶部的红色图标停止。</string>
+    <string name="n_on">打开</string>
+    <string name="n_without">暂不</string>
+    <string name="o_t">录制后返回应用</string>
+    <string name="o_x">允许“显示在其他应用上层”后，用顶部红色图标停止录制时应用会自动打开。</string>
 </resources>

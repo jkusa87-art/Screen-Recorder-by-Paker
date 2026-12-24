@@ -11,4 +11,11 @@
     <string name="n_pause">Pausa</string>
     <string name="n_resume">Riprendi</string>
     <string name="n_stop">Ferma</string>
+    <string name="n_saved">Registrazione salvata. Tocca per aprire.</string>
+    <string name="n_off_t">Attiva le notifiche</string>
+    <string name="n_off_x">Durante la registrazione la notifica ha i pulsanti Pausa e Ferma. Senza, puoi fermare solo dall’icona rossa in alto.</string>
+    <string name="n_on">Attiva</string>
+    <string name="n_without">Non ora</string>
+    <string name="o_t">Torna all’app dopo la registrazione</string>
+    <string name="o_x">Consenti “Mostra sopra altre app” e l’app si aprirà da sola quando fermi dall’icona rossa in alto.</string>
 </resources>

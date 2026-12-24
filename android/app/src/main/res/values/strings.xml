@@ -11,4 +11,11 @@
     <string name="n_pause">Pause</string>
     <string name="n_resume">Resume</string>
     <string name="n_stop">Stop</string>
+    <string name="n_saved">Recording saved. Tap to open.</string>
+    <string name="n_off_t">Turn on notifications</string>
+    <string name="n_off_x">While recording, the notification has the Pause and Stop buttons. Without it, you can only stop from the red icon at the top.</string>
+    <string name="n_on">Turn on</string>
+    <string name="n_without">Not now</string>
+    <string name="o_t">Return to the app after recording</string>
+    <string name="o_x">Allow “Display over other apps” and the app will open by itself when you stop the recording with the red icon at the top.</string>
 </resources>

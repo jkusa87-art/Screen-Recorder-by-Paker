@@ -11,4 +11,11 @@
     <string name="n_pause">Pauze</string>
     <string name="n_resume">Hervatten</string>
     <string name="n_stop">Stoppen</string>
+    <string name="n_saved">Opname opgeslagen. Tik om te openen.</string>
+    <string name="n_off_t">Zet meldingen aan</string>
+    <string name="n_off_x">Tijdens het opnemen staan Pauze en Stop in de melding. Zonder melding stop je alleen via het rode pictogram bovenaan.</string>
+    <string name="n_on">Aanzetten</string>
+    <string name="n_without">Niet nu</string>
+    <string name="o_t">Na de opname terug naar de app</string>
+    <string name="o_x">Sta ‘Weergeven over andere apps’ toe, dan opent de app vanzelf als je stopt via het rode pictogram bovenaan.</string>
 </resources>

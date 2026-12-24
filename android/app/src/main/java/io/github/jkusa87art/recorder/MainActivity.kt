@@ -33,7 +33,9 @@ class MainActivity : Activity() {
     private val io = Executors.newSingleThreadExecutor()
     private var pendingOpts: JSONObject? = null
 
-    private companion object {
+    companion object {
+        const val STOP = "io.github.jkusa87art.recorder.STOP"
+        @Volatile var visible = false
         const val HOST = "appassets.androidplatform.net"
         const val REQ_PROJ = 21
         const val REQ_PERM = 22
@@ -43,6 +45,7 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null && intent?.action == STOP) service(RecService.ACTION_STOP)
         val dark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
         val bar = Color.parseColor(if (dark) "#13203A" else "#FFFFFF")
         window.statusBarColor = bar
@@ -125,10 +128,30 @@ class MainActivity : Activity() {
     /* ---------- start nagrywania: uprawnienia -> zgoda na przechwytywanie -> usługa ---------- */
     private fun begin(o: JSONObject) {
         pendingOpts = o
+        val sp = getSharedPreferences("paker", Context.MODE_PRIVATE)
+        val nm = getSystemService(android.app.NotificationManager::class.java)
+        // bez powiadomień nie ma przycisków Pauza i Zatrzymaj; po odmowie Android już o nie nie pyta, więc prowadzimy do ustawień
+        val asked = Build.VERSION.SDK_INT < 33 || (sp.getBoolean("nAsked", false) && !shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS))
+        if (Build.VERSION.SDK_INT >= 26 && !nm.areNotificationsEnabled() && asked && !skipNote) {
+            question(R.string.n_off_t, R.string.n_off_x, { startActivity(Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, packageName)) }) { skipNote = true; begin(o) }
+            return
+        }
+        if (Build.VERSION.SDK_INT >= 29 && !sp.getBoolean("oAsked", false) && !android.provider.Settings.canDrawOverlays(this)) {
+            sp.edit().putBoolean("oAsked", true).apply()
+            question(R.string.o_t, R.string.o_x, { startActivity(Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))) }) { begin(o) }
+            return
+        }
+        sp.edit().putBoolean("nAsked", true).apply()
         val need = ArrayList<String>()
         if (o.optString("audio", "none") != "none" && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) need.add(Manifest.permission.RECORD_AUDIO)
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) need.add(Manifest.permission.POST_NOTIFICATIONS)
         if (need.isNotEmpty()) requestPermissions(need.toTypedArray(), REQ_PERM) else askProjection()
+    }
+    private var skipNote = false
+    private fun question(title: Int, text: Int, yes: () -> Unit, no: () -> Unit) {
+        android.app.AlertDialog.Builder(this).setTitle(title).setMessage(text)
+            .setPositiveButton(R.string.n_on) { _, _ -> try { yes() } catch (e: Exception) { no() } }
+            .setNegativeButton(R.string.n_without) { _, _ -> no() }.show()
     }
     private fun askProjection() {
         val mpm = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
@@ -154,6 +177,9 @@ class MainActivity : Activity() {
         if (Build.VERSION.SDK_INT >= 26) startForegroundService(i) else startService(i)
         moveTaskToBack(true)
     }
+    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); if (intent.action == STOP) service(RecService.ACTION_STOP) }
+    override fun onStart() { super.onStart(); visible = true; getSystemService(android.app.NotificationManager::class.java).cancel(RecService.NID_DONE) }
+    override fun onStop() { visible = false; super.onStop() }
     private fun service(action: String) { try { startService(Intent(this, RecService::class.java).setAction(action)) } catch (e: Exception) { /* usługa niedostępna */ } }
 
     private fun openExternal(url: String) {
