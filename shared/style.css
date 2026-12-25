@@ -30,7 +30,7 @@ header { display: flex; align-items: center; gap: 10px; padding: 6px 12px; min-h
 .ic:hover:not(:disabled) { background: var(--card2); color: var(--tx); }
 .ic:disabled { opacity: .32; cursor: default; }
 .ic.on { background: var(--acc); color: #fff; }
-@media (max-width: 1500px) { .brand span { display: none; } }
+@media (max-width: 999px) { .brand span { display: none; } }
 
 #update { display: flex; align-items: center; gap: 12px; justify-content: center; padding: 6px 12px; background: color-mix(in srgb, var(--acc) 18%, var(--bg2)); border-bottom: 1px solid var(--line); flex: none; }
 
@@ -396,3 +396,13 @@ html.compact #recbar { padding: 0 6px; gap: 1px; }
   .android #tools { display: none; } #status:empty { display: none; } .recrow { flex-wrap: nowrap !important; gap: 8px !important; } #timer { font-size: 20px !important; } .recrow #bLib { margin-left: auto; padding: 8px 12px; flex: none; display: inline-flex; align-items: center; gap: 7px; } .recrow #bLib svg { width: 20px; height: 20px; }
 }
 /* <<< telefon trzymany bokiem */
+
+/* instrukcja „Jak to działa” */
+#dlg .box.guide { width: min(960px, 100%); max-width: none; height: min(700px, 100%); max-height: none; }
+#dlg .box.guide .db { flex: 1; min-height: 0; display: flex; overflow: hidden; padding: 2px 12px 10px; }
+#dlg .box.guide iframe { flex: 1; min-width: 0; border: 0; }
+#howTo { flex: none; }
+#howTo span { display: none; }
+@media (min-width: 1000px) { #howTo { width: auto; padding: 0 12px; display: inline-flex; align-items: center; gap: 7px; } #howTo span { display: inline; } }
+#pv #howTo { position: absolute; right: 6px; top: 6px; z-index: 4; width: 40px; height: 40px; padding: 0; display: grid; place-items: center; background: var(--bg2); border: 1px solid var(--line); }
+#pv #howTo span { display: none; }

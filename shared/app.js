@@ -49,6 +49,7 @@
     play: sv('<path d="M7 4l13 8-13 8z"/>', true),
     shot: sv('<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3"/>'),
     ocr: sv('<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 9V8h8v1M12 8v8M10.5 16h3"/>'),
+    help: sv('<circle cx="12" cy="12" r="9"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.5.8c0 1.9-2.8 2.3-2.8 4M12 17h.01"/>'),
     lib: sv('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/>'),
     clock: sv('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
     folder: sv('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'),
@@ -112,6 +113,7 @@
       ${android ? '' : tb('bLib', 'lib', 'Nagrania')}${android ? '' : tb('bShot', 'shot', 'Zrzut ekranu')}${android ? '' : tb('bText', 'ocr', 'Kopiuj tekst z ekranu')}${android ? '' : tb('bSched', 'clock', 'Nagrywanie z harmonogramu')}
       ${desktop ? tb('bFolder', 'folder', 'Otwórz folder z nagraniami') : ''}${android ? '' : tb('bKeys', 'keys', 'Skróty klawiszowe')}
     </nav>
+    <button type="button" class="ic" id="howTo">${ICO.help}<span>${esc(T('Jak to działa'))}</span></button>
   </header>
   <div id="update" hidden></div>
   <main id="main">
@@ -144,6 +146,11 @@
   <div id="dlg" hidden></div>
   <div id="toast" hidden></div>
   <div id="splash" hidden></div>`;
+  $('#howTo').title = T('Jak to działa');
+  { /* telefon: w nagłówku nie ma miejsca, więc przycisk stoi w rogu podglądu */
+    const mq = matchMedia('(max-width: 700px), (max-height: 480px)'), put = () => { if (mq.matches) $('#pv').append($('#howTo')); else $('header').append($('#howTo')); };
+    put(); mq.addEventListener('change', put);
+  }
   $('#appname').textContent = NAME;
   $('#about').title = T('O programie');
   $$('#tools [data-t]').forEach((b) => { b.title = T(b.dataset.t); b.setAttribute('aria-label', b.title); });
@@ -1125,6 +1132,15 @@
     if (desktop) return; // na komputerze skróty są globalne
     if (e.ctrlKey && e.altKey) { const k = { r: 'toggle', p: 'pause', s: 'shot', t: 'text' }[e.key.toLowerCase()]; if (k) { e.preventDefault(); hotkey(k); } }
   });
+
+  /* ====================== instrukcja „Jak to działa” (wspólna: pakersoft.com/pomoc) ====================== */
+  $('#howTo').onclick = () => {
+    if (!navigator.onLine) { toast(T('Do obejrzenia instrukcji potrzebny jest internet.')); return; }
+    const g = S.mode === 'camera' ? 2 : 0, title = T('Jak to działa');
+    openDialog(title, `<iframe title="${esc(title)}" src="${SITE}pomoc/?app=recorder&amp;embed=1&amp;g=${g}&amp;lang=${LANG}&amp;theme=${document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'}"></iframe>`, 'guide').querySelector('.x').focus();
+  };
+  /* przycisk Wstecz na Androidzie zamyka otwarte okno */
+  window.pakerBack = () => { if ($('#dlg').hidden) return false; closeDialog(); return true; };
 
   /* ====================== o programie ====================== */
   function about() {

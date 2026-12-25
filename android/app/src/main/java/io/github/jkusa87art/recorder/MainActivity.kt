@@ -75,6 +75,7 @@ class MainActivity : Activity() {
             }
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 if (request.url.host == HOST) return false
+                if (!request.isForMainFrame && request.url.scheme == "https" && request.url.host == "pakersoft.com") return false // instrukcja w ramce
                 openExternal(request.url.toString()); return true
             }
         }
@@ -176,6 +177,10 @@ class MainActivity : Activity() {
             .putExtra("code", resultCode).putExtra("data", data).putExtra("opts", (pendingOpts ?: JSONObject()).toString())
         if (Build.VERSION.SDK_INT >= 26) startForegroundService(i) else startService(i)
         moveTaskToBack(true)
+    }
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        web.evaluateJavascript("Boolean(window.pakerBack&&window.pakerBack())") { done -> @Suppress("DEPRECATION") if (done != "true" && !isFinishing) super.onBackPressed() }
     }
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); if (intent.action == STOP) service(RecService.ACTION_STOP) }
     override fun onStart() { super.onStart(); visible = true; getSystemService(android.app.NotificationManager::class.java).cancel(RecService.NID_DONE) }
