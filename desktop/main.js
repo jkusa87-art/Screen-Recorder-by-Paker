@@ -2,6 +2,7 @@
    Okno pokazuje wspólny interfejs (app/). Proces główny: wybór ekranu/okna, dźwięk systemu, zapis nagrań na dysk,
    mały pasek sterowania (niewidoczny na nagraniu), nakładka do zaznaczania obszaru i rysowania po ekranie, skróty globalne. */
 const { app, BrowserWindow, ipcMain, Menu, shell, dialog, session, desktopCapturer, screen, protocol, net, globalShortcut, clipboard, nativeImage, powerSaveBlocker } = require('electron');
+require('./menu-pol.js'); // Wklej pod prawym przyciskiem
 const { pathToFileURL } = require('url');
 protocol.registerSchemesAsPrivileged([
   { scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } },
