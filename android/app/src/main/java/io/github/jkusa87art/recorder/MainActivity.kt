@@ -197,6 +197,11 @@ class MainActivity : Activity() {
     private fun mimeOf(u: Uri, s: String) = contentResolver.getType(u) ?: if (s.endsWith(".gif", true)) "image/gif" else "video/mp4"
 
     inner class Bridge {
+        /** „Aktualizuj” przy nowej wersji: Menedżer aplikacji Paker instaluje sam; bez niego program otwiera plik z wydania. */
+        @JavascriptInterface fun openManager(): Boolean {
+            val p = "io.github.jkusa87art.pakermenedzer"; val i = packageManager.getLaunchIntentForPackage(p) ?: packageManager.getLeanbackLaunchIntentForPackage(p) ?: return false
+            runOnUiThread { try { startActivity(i) } catch (e: android.content.ActivityNotFoundException) { } }; return true
+        }
         @JavascriptInterface fun version(): String = try { packageManager.getPackageInfo(packageName, 0).versionName ?: "" } catch (e: Exception) { "" }
         @JavascriptInterface fun setLang(l: String) { /* nazwa w systemie z zasobów */ }
         @JavascriptInterface fun openUrl(u: String) = runOnUiThread { openExternal(u) }

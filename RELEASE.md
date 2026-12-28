@@ -1,5 +1,5 @@
-## Nagrywanie ekranu by Paker / Screen Recorder by Paker 1.1.16
+## Nagrywanie ekranu by Paker / Screen Recorder by Paker 1.1.17
 
-Nowy przycisk „Jak to działa”: krótkie instrukcje na ekranach programu, do przeczytania albo obejrzenia (nagranie ekranu, przycinanie, kamerka, zrzut i tekst z obrazu, harmonogram, mniejszy plik). Nazwa programu jest widoczna także w węższym oknie, a przycisk Wstecz na Androidzie zamyka otwarte okno.
+Gdy pojawi się nowa wersja, program zapyta: „Aktualizuj” albo „Pomiń”. Pominięta wersja już nie wraca, a o następnej program zapyta znowu.
 
-New “How it works” button: short guides on the app’s own screens, to read or watch (recording the screen, trimming, webcam, screenshot and text from an image, schedule, smaller file). The app name stays visible in a narrower window, and the Back button on Android closes an open dialog.
+When a new version is out, the program asks: “Update” or “Skip”. A skipped version does not come back, and the program asks again about the next one.
