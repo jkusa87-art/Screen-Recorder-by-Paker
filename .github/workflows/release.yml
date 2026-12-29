@@ -292,37 +292,11 @@ jobs:
             Recorder-Setup-${{ needs.version.outputs.version }}.exe
           if-no-files-found: error
 
-  macos:
-    needs: version
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - name: Zbuduj DMG dla Apple Silicon i Intel
-        working-directory: desktop
-        env:
-          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-        run: |
-          npm install
-          npm run dist:mac -- --publish never
-          mv dist/Recorder-macOS-arm64.dmg ../Recorder-macOS-AppleSilicon.dmg
-          mv dist/Recorder-macOS-x64.dmg ../Recorder-macOS-Intel.dmg
-      - uses: actions/upload-artifact@v4
-        with:
-          name: recorder-macos
-          path: |
-            Recorder-macOS-AppleSilicon.dmg
-            Recorder-macOS-Intel.dmg
-          if-no-files-found: error
-
   publish:
-    needs: [version, android, linux, windows, macos]
-    # Gdy GitHub nie przydzieli komputera Mac (zadanie anulowane), wydanie nie czeka: dla macOS zostają pliki z poprzedniej wersji.
+    needs: [version, android, linux, windows]
     if: >-
       always() && (needs.version.outputs.release == 'true' && github.event_name == 'push') &&
-      needs.version.result == 'success' && needs.android.result == 'success' && needs.linux.result == 'success' && needs.windows.result == 'success' &&
-      needs.macos.result != 'skipped'
+      needs.version.result == 'success' && needs.android.result == 'success' && needs.linux.result == 'success' && needs.windows.result == 'success'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -332,16 +306,6 @@ jobs:
         with:
           path: dist
           merge-multiple: true
-      - name: Pliki Apple z poprzedniej wersji
-        if: needs.macos.result != 'success'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          old=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
-          mkdir -p dist
-          ls dist/Recorder-macOS-*.dmg >/dev/null 2>&1 || gh release download "$old" --repo "$GITHUB_REPOSITORY" --dir dist --pattern 'Recorder-macOS-*.dmg'
-          printf '\nmacOS: w tym wydaniu są pliki z wersji %s. / macOS: this release carries the files from version %s.\n' "${old#v}" "${old#v}" >> RELEASE.md
       - name: Opublikuj atomowo kompletny zestaw
         env:
           GH_TOKEN: ${{ github.token }}
@@ -364,7 +328,7 @@ jobs:
           [[ -z "$existing" || "$existing" == "$GITHUB_SHA" ]]
 
           python3 scripts/release_contract.py local dist "$VERSION"
-          (cd dist && sha256sum             Recorder-Android-Paker.apk             Recorder-Linux.AppImage             Recorder-macOS-AppleSilicon.dmg             Recorder-macOS-Intel.dmg             "Recorder-Setup-$VERSION.exe"             Recorder-Windows.exe > SHA256SUMS.txt)
+          (cd dist && sha256sum             Recorder-Android-Paker.apk             Recorder-Linux.AppImage             "Recorder-Setup-$VERSION.exe"             Recorder-Windows.exe > SHA256SUMS.txt)
 
           gh release create "$tag" --target "$GITHUB_SHA" --draft             --title "Screen Recorder by Paker $tag" --notes-file RELEASE.md dist/*
           gh release view "$tag" --json isDraft,assets > release.json

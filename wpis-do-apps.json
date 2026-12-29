@@ -80,25 +80,23 @@
     "zh": "OBS、Bandicam 和 ShareX 的免费替代品：录制整个屏幕、窗口或区域，包含系统声音和麦克风，角落显示摄像头，可在屏幕上绘图、暂停、定时录制、剪辑，并保存为 MP4、WebM 和 GIF。无需账户、无水印、无时长限制，录制文件保存在您的设备上。"
   },
   "platforms": {
-    "pl": "Windows · macOS · Android · Linux · przeglądarka",
-    "en": "Windows · macOS · Android · Linux · web",
-    "de": "Windows · macOS · Android · Linux · Web",
-    "fr": "Windows · macOS · Android · Linux · web",
-    "es": "Windows · macOS · Android · Linux · web",
-    "it": "Windows · macOS · Android · Linux · web",
-    "pt": "Windows · macOS · Android · Linux · web",
-    "nl": "Windows · macOS · Android · Linux · web",
-    "cs": "Windows · macOS · Android · Linux · prohlížeč",
-    "sk": "Windows · macOS · Android · Linux · prehliadač",
-    "uk": "Windows · macOS · Android · Linux · браузер",
-    "ru": "Windows · macOS · Android · Linux · браузер",
-    "tr": "Windows · macOS · Android · Linux · tarayıcı",
-    "zh": "Windows · macOS · Android · Linux · 网页版"
+    "pl": "Windows · Android · Linux · przeglądarka",
+    "en": "Windows · Android · Linux · web",
+    "de": "Windows · Android · Linux · Web",
+    "fr": "Windows · Android · Linux · web",
+    "es": "Windows · Android · Linux · web",
+    "it": "Windows · Android · Linux · web",
+    "pt": "Windows · Android · Linux · web",
+    "nl": "Windows · Android · Linux · web",
+    "cs": "Windows · Android · Linux · prohlížeč",
+    "sk": "Windows · Android · Linux · prehliadač",
+    "uk": "Windows · Android · Linux · браузер",
+    "ru": "Windows · Android · Linux · браузер",
+    "tr": "Windows · Android · Linux · tarayıcı",
+    "zh": "Windows · Android · Linux · 网页版"
   },
   "downloads": {
-    "linux": "Recorder-Linux.AppImage",
-    "mac-arm": "Recorder-macOS-AppleSilicon.dmg",
-    "mac-x86": "Recorder-macOS-Intel.dmg"
+    "linux": "Recorder-Linux.AppImage"
   },
   "privacy": "https://github.com/jkusa87-art/Screen-Recorder-by-Paker/blob/main/PRIVACY.md",
   "web": "https://jkusa87-art.github.io/Screen-Recorder-by-Paker/"

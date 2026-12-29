@@ -7,7 +7,7 @@
   <a href="https://github.com/jkusa87-art/Screen-Recorder-by-Paker/releases/latest"><img src="https://img.shields.io/github/v/release/jkusa87-art/Screen-Recorder-by-Paker?label=pobierz&style=for-the-badge&color=f08a24" alt="Najnowsza wersja"></a>
   <a href="https://github.com/jkusa87-art/Screen-Recorder-by-Paker/releases"><img src="https://img.shields.io/github/downloads/jkusa87-art/Screen-Recorder-by-Paker/total?label=pobrania&style=for-the-badge" alt="Liczba pobrań"></a>
   <a href="LICENSE.txt"><img src="https://img.shields.io/badge/licencja-GPL%20v3-green?style=for-the-badge" alt="GPL v3"></a>
-  <img src="https://img.shields.io/badge/działa%20na-Windows%20%7C%20Android%20%7C%20Linux%20%7C%20macOS-blue?style=for-the-badge" alt="Windows | Android | Linux | macOS">
+  <img src="https://img.shields.io/badge/działa%20na-Windows%20%7C%20Android%20%7C%20Linux-blue?style=for-the-badge" alt="Windows | Android | Linux">
   <a href="https://pakersoft.com/pomoc/?app=recorder&lang=pl"><img src="https://img.shields.io/badge/instrukcja-jak%20to%20działa-7c3aed?style=for-the-badge" alt="Instrukcja: jak to działa"></a>
   <a href="https://pakersoft.com/?app=recorder"><img src="https://img.shields.io/badge/strona-pakersoft.com-c2410c?style=for-the-badge" alt="pakersoft.com"></a>
 </p>
@@ -27,8 +27,6 @@ Zawsze najnowsza wersja. Za darmo i bez konta.
 | **Windows 10 i 11** | [`Recorder-Windows.exe`](https://github.com/jkusa87-art/Screen-Recorder-by-Paker/releases/latest/download/Recorder-Windows.exe) |
 | **Android** | [`Recorder-Android-Paker.apk`](https://github.com/jkusa87-art/Screen-Recorder-by-Paker/releases/latest/download/Recorder-Android-Paker.apk) |
 | **Linux** | [`Recorder-Linux.AppImage`](https://github.com/jkusa87-art/Screen-Recorder-by-Paker/releases/latest/download/Recorder-Linux.AppImage) |
-| **macOS** | [`Recorder-macOS-AppleSilicon.dmg`](https://github.com/jkusa87-art/Screen-Recorder-by-Paker/releases/latest/download/Recorder-macOS-AppleSilicon.dmg) |
-| **macOS** | [`Recorder-macOS-Intel.dmg`](https://github.com/jkusa87-art/Screen-Recorder-by-Paker/releases/latest/download/Recorder-macOS-Intel.dmg) |
 
 Windows może pokazać ostrzeżenie SmartScreen, bo pliki nie mają płatnego podpisu cyfrowego. Sumy kontrolne są w pliku `SHA256SUMS.txt` przy wydaniu.
 
@@ -79,7 +77,7 @@ Coś nie działa albo czegoś brakuje? **[Napisz albo nagraj wiadomość głosow
 
 ---
 
-**Nagra ekran z dźwiękiem i kamerką** — darmowy zamiennik **OBS, Bandicam i ShareX** z rodziny programów Paker dla **Windows, Androida, Linuxa, macOS i przeglądarki**. Bez konta, bez znaku wodnego i bez limitu czasu; nagrania zostają na Twoim urządzeniu. [English](README.en.md)
+**Nagra ekran z dźwiękiem i kamerką** — darmowy zamiennik **OBS, Bandicam i ShareX** z rodziny programów Paker dla **Windows, Androida, Linuxa i przeglądarki**. Bez konta, bez znaku wodnego i bez limitu czasu; nagrania zostają na Twoim urządzeniu. [English](README.en.md)
 
 ## Co potrafi
 
@@ -105,7 +103,6 @@ Najnowsza wersja: **[Releases](https://github.com/jkusa87-art/Screen-Recorder-by
 | Windows 10/11 (64-bit) | `Recorder-Windows.exe` |
 | Android 7+ | `Recorder-Android-Paker.apk` |
 | Linux | `Recorder-Linux.AppImage` |
-| macOS (Apple Silicon / Intel) | `Recorder-macOS-AppleSilicon.dmg` / `Recorder-macOS-Intel.dmg` |
 
 Program jest też w **Menedżerze Paker** i na stronie [pakersoft.com](https://pakersoft.com/).
 
