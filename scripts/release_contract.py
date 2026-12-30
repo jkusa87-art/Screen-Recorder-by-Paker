@@ -69,6 +69,8 @@ def expected_assets(version: str) -> set[str]:
     return {
         ANDROID_ASSET,
         "Recorder-Linux.AppImage",
+        "Recorder-macOS-AppleSilicon.dmg",
+        "Recorder-macOS-Intel.dmg",
         f"Recorder-Setup-{version}.exe",
         "Recorder-Windows.exe",
         "SHA256SUMS.txt",

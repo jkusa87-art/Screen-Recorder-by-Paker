@@ -92,6 +92,15 @@ class AssetTests(unittest.TestCase):
             (root / name).write_bytes(name.encode())
         return names
 
+    def test_requires_both_macos_architectures(self):
+        for name in ('Recorder-macOS-AppleSilicon.dmg', 'Recorder-macOS-Intel.dmg'):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                self.make_files(root, manifest=False)
+                (root / name).unlink()
+                with self.assertRaises(ValueError):
+                    local_assets(root, '1.0.1', include_manifest=False)
+
     def test_local_payload_is_exact(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
