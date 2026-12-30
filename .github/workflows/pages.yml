@@ -1,16 +1,32 @@
 name: Strona
 on:
-  push: { branches: [main], paths: ['web/**', 'shared/**'] }
+  push: { branches: [main], paths: ['web/**', 'shared/**', '.github/workflows/pages.yml'] }
+  pull_request: { paths: ['.github/workflows/pages.yml'] }
   workflow_dispatch:
-permissions: { contents: read, pages: write, id-token: write }
+permissions: { contents: read }
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment: { name: github-pages, url: '${{ steps.d.outputs.page_url }}' }
+    outputs:
+      artifact_name: ${{ steps.artifact.outputs.name }}
     steps:
       - uses: actions/checkout@v4
       - run: ./sync.sh
+      - name: Choose unique artifact name for this build attempt
+        id: artifact
+        run: echo "name=github-pages-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v3
-        with: { path: web }
+        with:
+          path: web
+          name: ${{ steps.artifact.outputs.name }}
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions: { contents: read, actions: read, pages: write, id-token: write }
+    environment: { name: github-pages, url: '${{ steps.d.outputs.page_url }}' }
+    steps:
       - id: d
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: ${{ needs.build.outputs.artifact_name }}

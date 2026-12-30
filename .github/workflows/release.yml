@@ -113,6 +113,7 @@ jobs:
         id: verify
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_BUILD: ${{ needs.version.outputs.release }}
         shell: bash
         run: |
           set -euo pipefail
@@ -127,7 +128,10 @@ jobs:
           [[ "$first" == *"versionName='$APP_VERSION'"* ]]
 
           previous=$(gh release view --json tagName --jq .tagName)
-          [[ "$previous" != "v$APP_VERSION" ]]
+          if [[ "$previous" == "v$APP_VERSION" ]]; then
+            # A non-publishing PR can test an already released version (e.g. Pages maintenance).
+            [[ "$GITHUB_EVENT_NAME" == pull_request && "$RELEASE_BUILD" == false ]]
+          fi
           echo "previous=$previous" >> "$GITHUB_OUTPUT"
           mkdir previous
           previous_asset=Recorder-Android-Paker.apk
@@ -146,8 +150,17 @@ jobs:
           old_badging=$("$aapt" dump badging "previous/$previous_asset")
           old_pkg=$(sed -n "s/^package: name='\([^']*\)'.*/\1/p" <<< "$old_badging")
           old_code=$(sed -n "s/^package:.*versionCode='\([0-9]*\)'.*/\1/p" <<< "$old_badging")
-          python3 scripts/release_contract.py android "$previous" "$old_pkg" "$old_cert" "$old_code" \
-            io.github.jkusa87art.recorder.pakersoft "$new_cert" "$APP_VERSION_CODE"
+          if [[ "$previous" == "v$APP_VERSION" ]]; then
+            [[ "$GITHUB_EVENT_NAME" == pull_request && "$RELEASE_BUILD" == false ]]
+            [[ "$old_pkg" == io.github.jkusa87art.recorder.pakersoft ]]
+            [[ -n "$old_cert" && "$old_cert" == "$new_cert" ]]
+            [[ "$old_code" == "$APP_VERSION_CODE" ]]
+            [[ "$old_badging" == *"versionName='$APP_VERSION'"* ]]
+            echo "Same-version non-publishing PR: verified package, signer and version; emulator reinstall still required."
+          else
+            python3 scripts/release_contract.py android "$previous" "$old_pkg" "$old_cert" "$old_code" \
+              io.github.jkusa87art.recorder.pakersoft "$new_cert" "$APP_VERSION_CODE"
+          fi
           echo "Certyfikat produkcyjny i kontrakt migracji/aktualizacji poprawne."
           echo "versionCode: $old_code -> $APP_VERSION_CODE"
       - name: Test równoległej instalacji Android (emulator)
