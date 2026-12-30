@@ -1,0 +1,2 @@
+# Zatwierdzona grafika PakerSoft 2026-12-30
+Źródło: pięć klatek dostarczonych przez właściciela, dostępne po wdrożeniu w https://pakersoft.com/img/recorder-original-f01.png (f01–f05). WebP lossless 384 × 384, 5 × 200 ms, jeden przebieg. Pierwsza klatka stanowi ikonę; wygenerowano ICO 16–256, Android 192, BMP instalatora i banery PL/EN. Historyczny generator art/icon.py nie odtwarza zatwierdzonej grafiki; nie uruchamiać go w tym celu.
