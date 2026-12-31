@@ -1,5 +1,5 @@
-## Nagrywanie ekranu by Paker / Screen Recorder by Paker 1.1.18
+## Nagrywanie ekranu by Paker / Screen Recorder by Paker 1.1.20
 
-Na komputerze prawy przycisk myszy w polach tekstowych otwiera menu „Wytnij, Kopiuj, Wklej, Zaznacz wszystko”, więc tekst można wkleić myszą.
+Aktualizacja przy otwartym programie: gdy nic się nie nagrywa, program sam się zamyka, a po aktualizacji otwiera się z tymi samymi ustawieniami i nagraniami. W czasie nagrywania, przycinania, tworzenia GIF-a, edycji zrzutu i tuż przed nagraniem z harmonogramu odmawia, więc nic nie przepada.
 
-On computers, right-clicking a text field opens a “Cut, Copy, Paste, Select all” menu, so text can be pasted with the mouse.
+Updating while the program is open: when nothing is being recorded, the program closes by itself and comes back with the same settings and recordings. While recording, trimming, making a GIF, editing a screenshot or just before a scheduled recording it refuses, so nothing is lost.

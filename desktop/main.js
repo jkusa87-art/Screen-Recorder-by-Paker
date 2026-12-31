@@ -3,6 +3,7 @@
    mały pasek sterowania (niewidoczny na nagraniu), nakładka do zaznaczania obszaru i rysowania po ekranie, skróty globalne. */
 const { app, BrowserWindow, ipcMain, Menu, shell, dialog, session, desktopCapturer, screen, protocol, net, globalShortcut, clipboard, nativeImage, powerSaveBlocker } = require('electron');
 require('./menu-pol.js'); // Wklej pod prawym przyciskiem
+const idle = require('./zajete.js'); // przed pierwszym ipcMain.handle
 const { pathToFileURL } = require('url');
 protocol.registerSchemesAsPrivileged([
   { scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } },
@@ -146,6 +147,16 @@ async function finishWebm(part, ms) {
   });
   await fs.promises.rename(out, part);
   return part;
+}
+
+/* Aktualizacja otwartego programu (wznowienie.js). Nagrania, zrzuty i ustawienia są już na dysku; false = trwa nagranie, zapis, zaznaczanie albo edycja. */
+async function saveWork() {
+  if (!win || win.isDestroyed()) return true;
+  if (writers.size || overlay || !(await idle())) return false;
+  if (!(await win.webContents.executeJavaScript('window.RecApp && window.RecApp.mayClose ? window.RecApp.mayClose() : false'))) return false;
+  win.webContents.session.flushStorageData();
+  await new Promise((r) => setTimeout(r, 1000)); // Chromium zapisuje localStorage na dysk w osobnym procesie
+  return !writers.size && !overlay && idle(0) && win.webContents.executeJavaScript('window.RecApp.mayClose()');
 }
 
 Menu.setApplicationMenu(null);
@@ -365,6 +376,7 @@ else {
     });
     createWindow();
     regKeys();
+    require('./wznowienie.js')(app, saveWork);
   });
   app.on('will-quit', () => { globalShortcut.unregisterAll(); });
   app.on('window-all-closed', () => app.quit());

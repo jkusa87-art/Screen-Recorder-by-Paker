@@ -5,7 +5,7 @@ ManifestDPIAware true
 !define APPNAME "Screen Recorder by Paker"
 !define EXE "Screen Recorder by Paker.exe"
 !ifndef VERSION
-  !define VERSION "1.1.19"
+  !define VERSION "1.1.20"
 !endif
 !ifndef SRCDIR
   !define SRCDIR "..\dist\win-unpacked"
@@ -32,6 +32,7 @@ VIAddVersionKey "CompanyName" "Paker"
 !include "LogicLib.nsh"
 !include "nsDialogs.nsh"
 !include "skroty.nsh"
+!include "wznowienie.nsh"
 
 !define MUI_ICON "icon.ico"
 !define MUI_UNICON "icon.ico"
@@ -249,6 +250,7 @@ FunctionEnd
 Section "Program" SecMain
   SectionIn RO
   SetShellVarContext all
+  !insertmacro PakerZapiszPrace "Screen Recorder by Paker"
   nsExec::Exec 'taskkill /im "${EXE}" /f'
   Sleep 400
   ${GetFileName} "$INSTDIR" $0

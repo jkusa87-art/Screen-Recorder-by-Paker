@@ -973,6 +973,7 @@
   }
 
   /* przycinanie: odtwarza fragment i nagrywa go ponownie (komputer, przeglądarka); Android – bez ponownego kodowania */
+  let making = 0; // przycinanie albo GIF trwa, także po zamknięciu okienka
   function trimDlg(it, url) {
     const b = openDialog(T('Przytnij'), `<video class="player" id="tv" src="${esc(url)}" controls playsinline preload="auto"></video>
       <div class="grid2"><label>${esc(T('Początek'))}<div class="tt"><input id="tS" type="text" value="00:00"><button type="button" class="chip" id="tSn">${esc(T('Teraz'))}</button></div></label>
@@ -994,12 +995,12 @@
         const r = await androidCall((id) => A.trim(it.uri, Math.round(a * 1000), Math.round(z * 1000), out, id));
         closeDialog(); toast(r && r.ok ? T('Zapisano „{n}”.', { n: r.name || out }) : T('Nie udało się przyciąć nagrania.')); refreshLib(); return;
       }
-      $('#tGo', b).disabled = true; $('#bp', b).hidden = false;
+      $('#tGo', b).disabled = true; $('#bp', b).hidden = false; making++;
       try {
         const blob = await reRecord(url, a, z, (p) => { $('#bp progress', b).value = p; $('#bp span', b).textContent = Math.round(p * 100) + '%'; });
         const saved = await saveOutput(out, blob);
         closeDialog(); toast(saved ? T('Zapisano „{n}”.', { n: saved.name }) : T('Nie udało się zapisać pliku.')); refreshLib();
-      } catch (er) { toast(T('Nie udało się przyciąć nagrania.')); $('#tGo', b).disabled = false; $('#bp', b).hidden = true; }
+      } catch (er) { toast(T('Nie udało się przyciąć nagrania.')); $('#tGo', b).disabled = false; $('#bp', b).hidden = true; } finally { making--; }
     };
   }
   async function saveOutput(name, blob) {
@@ -1052,7 +1053,7 @@
     v.ontimeupdate = () => { if (v.paused) $('#gS', b).value = (Math.round(v.currentTime * 10) / 10).toFixed(1); };
     $('#gGo', b).onclick = async () => {
       const start = +$('#gS', b).value || 0, len = Math.min(30, Math.max(0.5, +$('#gL', b).value || 5)), W = +$('#gW', b).value, fps = +$('#gF', b).value;
-      $('#gGo', b).disabled = true; $('#bp', b).hidden = false;
+      $('#gGo', b).disabled = true; $('#bp', b).hidden = false; making++;
       try {
         await loadScript('lib/gifenc.js'); const G = window.gifenc;
         const w = document.createElement('video'); w.src = url; w.muted = true; w.crossOrigin = 'anonymous'; w.preload = 'auto';
@@ -1073,7 +1074,7 @@
         if (android) saved = await androidCall((id) => A.saveFile(name, 'image/gif', b64(bytes), id));
         else saved = await saveOutput(name, new Blob([bytes], { type: 'image/gif' }));
         closeDialog(); toast(saved && saved.ok !== false ? T('Zapisano „{n}”.', { n: saved.name || name }) : T('Nie udało się zapisać pliku.')); refreshLib();
-      } catch (e) { toast(T('Nie udało się utworzyć GIF-a.')); $('#gGo', b).disabled = false; $('#bp', b).hidden = true; }
+      } catch (e) { toast(T('Nie udało się utworzyć GIF-a.')); $('#gGo', b).disabled = false; $('#bp', b).hidden = true; } finally { making--; }
     };
   }
   function b64(u8) { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); }
@@ -1221,5 +1222,10 @@
   void ['Brak zgody na nagrywanie ekranu.', 'Nie udało się rozpocząć nagrywania.', 'Nie udało się zapisać nagrania.', 'Brak dostępu do mikrofonu.'];
   if (android) { pollAndroid(); if (!store.get('welcomed', false)) splash(); }
   setTimeout(checkUpdate, 4000);
+  /* aktualizacja otwartego programu (desktop/wznowienie.js): czy niczego nie przerwiemy. Harmonogram jest zapamiętany, ale start za chwilę musi zastać program. */
+  window.RecApp.mayClose = () => {
+    const d = $('#dlg'), left = sched && sched.on ? C.msUntil(sched.at) : 0;
+    return state === 'idle' && !making && !grabbing && !(sched && sched.on && left < 10 * 60000) && (d.hidden || !d.querySelector('input, select, textarea, progress, canvas'));
+  };
   window.RecApp.test = { get state() { return state; }, get S() { return S; }, refreshLib };
 })();
