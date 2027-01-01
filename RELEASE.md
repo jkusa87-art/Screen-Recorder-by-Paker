@@ -1,5 +1,5 @@
-## Nagrywanie ekranu by Paker / Screen Recorder by Paker 1.1.20
+## Nagrywanie ekranu by Paker / Screen Recorder by Paker 1.1.21
 
-Aktualizacja przy otwartym programie: gdy nic się nie nagrywa, program sam się zamyka, a po aktualizacji otwiera się z tymi samymi ustawieniami i nagraniami. W czasie nagrywania, przycinania, tworzenia GIF-a, edycji zrzutu i tuż przed nagraniem z harmonogramu odmawia, więc nic nie przepada.
+Program ma teraz te same kolory co strona PakerSoft.com, Menedżer Paker i Launcher: wspólne tło, karty i pomarańczowe wyróżnienie, w jasnym i ciemnym wyglądzie. Napisy są czytelniejsze.
 
-Updating while the program is open: when nothing is being recorded, the program closes by itself and comes back with the same settings and recordings. While recording, trimming, making a GIF, editing a screenshot or just before a scheduled recording it refuses, so nothing is lost.
+The program now uses the same colours as PakerSoft.com, Paker Manager and the Launcher: a shared background, cards and orange accent, in both the light and dark look. Text is easier to read.

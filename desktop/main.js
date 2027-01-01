@@ -42,10 +42,10 @@ function unique(dir, name) {
 
 function createWindow() {
   win = new BrowserWindow({
-    width: 1180, height: 760, minWidth: 360, minHeight: 64, backgroundColor: '#0d1526',
+    width: 1180, height: 760, minWidth: 360, minHeight: 64, backgroundColor: '#0b101b',
     title: appTitle(), icon: path.join(__dirname, 'icon.png'), show: false,
     /* pasek tytułowy rysuje strona (32 px), dzięki temu podczas nagrywania przyciski okna mieszczą się w jednym rzędzie z resztą */
-    ...(process.platform === 'darwin' ? {} : { titleBarStyle: 'hidden', titleBarOverlay: { color: '#13203a', symbolColor: '#e8eef8', height: 32 } }),
+    ...(process.platform === 'darwin' ? {} : { titleBarStyle: 'hidden', titleBarOverlay: { color: '#141b2a', symbolColor: '#f3f6fb', height: 32 } }),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: false, backgroundThrottling: false },
   });
   win.setContentProtection(protect);
@@ -252,7 +252,7 @@ else {
   ipcMain.on('notify', (e, title, body) => {
     clearTimeout(noteTm); if (note) note.destroy();
     const a = screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workArea, w = 360, h = 104;
-    const n = note = new BrowserWindow({ x: a.x + a.width - w - 16, y: a.y + a.height - h - 16, width: w, height: h, frame: false, resizable: false, movable: false, focusable: false, skipTaskbar: true, alwaysOnTop: true, show: false, backgroundColor: '#13203a', webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false } });
+    const n = note = new BrowserWindow({ x: a.x + a.width - w - 16, y: a.y + a.height - h - 16, width: w, height: h, frame: false, resizable: false, movable: false, focusable: false, skipTaskbar: true, alwaysOnTop: true, show: false, backgroundColor: '#141b2a', webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false } });
     n.setAlwaysOnTop(true, 'screen-saver');
     n.loadURL('app://recorder/note.html?' + new URLSearchParams({ t: String(title).slice(0, 80), b: String(body).slice(0, 220) }));
     n.once('ready-to-show', () => { if (!n.isDestroyed()) n.showInactive(); });

@@ -23,7 +23,7 @@
     const r = rect();
     if (r) {
       x.clearRect(r.x, r.y, r.w, r.h);
-      x.strokeStyle = '#f08a24'; x.lineWidth = 2; x.setLineDash([8, 5]); x.strokeRect(r.x + 1, r.y + 1, r.w - 2, r.h - 2); x.setLineDash([]);
+      x.strokeStyle = '#f97316'; x.lineWidth = 2; x.setLineDash([8, 5]); x.strokeRect(r.x + 1, r.y + 1, r.w - 2, r.h - 2); x.setLineDash([]);
       size.hidden = false; size.textContent = `${Math.round(r.w * dpr())} × ${Math.round(r.h * dpr())}`;
       size.style.left = r.x + 'px'; size.style.top = Math.max(0, r.y - 28) + 'px';
     } else size.hidden = true;
