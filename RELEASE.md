@@ -1,5 +1,5 @@
-## Nagrywanie ekranu by Paker / Screen Recorder by Paker 1.1.21
+## Nagrywanie ekranu by Paker / Screen Recorder by Paker 1.1.22
 
-Program ma teraz te same kolory co strona PakerSoft.com, Menedżer Paker i Launcher: wspólne tło, karty i pomarańczowe wyróżnienie, w jasnym i ciemnym wyglądzie. Napisy są czytelniejsze.
+GIF z nagrania ma dokładniejsze kolory. Gdy na ekranie mało się zmienia, plik jest też dużo mniejszy.
 
-The program now uses the same colours as PakerSoft.com, Paker Manager and the Launcher: a shared background, cards and orange accent, in both the light and dark look. Text is easier to read.
+GIFs made from a recording have more accurate colours. When little changes on the screen, the file is also much smaller.

@@ -1036,7 +1036,7 @@
     });
   }
 
-  /* GIF: klatki z filmu, gifenc */
+  /* GIF: klatki z filmu */
   const libs = {};
   function loadScript(src) {
     if (!libs[src]) libs[src] = new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = src; sc.onload = res; sc.onerror = () => { delete libs[src]; rej(new Error(src)); }; document.head.appendChild(sc); });
@@ -1055,21 +1055,20 @@
       const start = +$('#gS', b).value || 0, len = Math.min(30, Math.max(0.5, +$('#gL', b).value || 5)), W = +$('#gW', b).value, fps = +$('#gF', b).value;
       $('#gGo', b).disabled = true; $('#bp', b).hidden = false; making++;
       try {
-        await loadScript('lib/gifenc.js'); const G = window.gifenc;
+        await loadScript('lib/paker-gif.js');
         const w = document.createElement('video'); w.src = url; w.muted = true; w.crossOrigin = 'anonymous'; w.preload = 'auto';
         await new Promise((r, j) => { w.onloadeddata = r; w.onerror = j; });
         const end = Math.min(isFinite(w.duration) ? w.duration : start + len, start + len);
         const H = Math.round(W * w.videoHeight / w.videoWidth / 2) * 2;
         const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d', { willReadFrequently: true });
-        const enc = G.GIFEncoder(); const n = Math.max(1, Math.round((end - start) * fps));
+        const enc = window.PakerGif.nowy({ oszczednie: true }); const n = Math.max(1, Math.round((end - start) * fps));
         for (let i = 0; i < n; i++) {
           w.currentTime = start + i / fps; await new Promise((r) => { w.onseeked = r; setTimeout(r, 2000); });
-          x.drawImage(w, 0, 0, W, H); const d = x.getImageData(0, 0, W, H).data;
-          const pal = G.quantize(d, 256, { format: 'rgb444' }); enc.writeFrame(G.applyPalette(d, pal, 'rgb444'), W, H, { palette: pal, delay: Math.round(1000 / fps) });
+          x.drawImage(w, 0, 0, W, H); enc.klatka(x.getImageData(0, 0, W, H).data, W, H, Math.round(1000 / fps));
           $('#bp progress', b).value = (i + 1) / n; $('#bp span', b).textContent = Math.round((i + 1) / n * 100) + '%';
         }
-        enc.finish(); w.removeAttribute('src'); w.load();
-        const bytes = enc.bytes(); const name = C.safeName(C.stem(it.name)) + '.gif';
+        const bytes = enc.koniec(); w.removeAttribute('src'); w.load();
+        const name = C.safeName(C.stem(it.name)) + '.gif';
         let saved;
         if (android) saved = await androidCall((id) => A.saveFile(name, 'image/gif', b64(bytes), id));
         else saved = await saveOutput(name, new Blob([bytes], { type: 'image/gif' }));

@@ -7,7 +7,7 @@ EN: Screen Recorder by Paker is free software licensed under the GNU GPL v3 (ful
 You may use it free of charge at home, at work, at school and in public offices. The program collects no data and your recordings stay on your device.
 The program's name and logo are not covered by the GPL – modified versions must use a different name.
 Kod źródłowy / Source code: https://github.com/jkusa87-art/Screen-Recorder-by-Paker
-Biblioteki / Libraries: Electron (MIT), AndroidX (Apache-2.0), gifenc (MIT).
+Biblioteki / Libraries: Electron (MIT), AndroidX (Apache-2.0).
 
                     GNU GENERAL PUBLIC LICENSE
                        Version 3, 29 June 2007
