@@ -34,6 +34,7 @@ class MainActivity : Activity() {
     private var pendingOpts: JSONObject? = null
 
     companion object {
+        private var goneAt = -60_000L
         const val STOP = "io.github.jkusa87art.recorder.STOP"
         @Volatile var visible = false
         const val HOST = "appassets.androidplatform.net"
@@ -67,6 +68,13 @@ class MainActivity : Activity() {
         s.userAgentString = s.userAgentString + " RecorderByPaker"
 
         web.webViewClient = object : WebViewClient() {
+            /* Gdy systemowi zabraknie pamięci, zamyka proces strony. Bez tej obsługi Android zamykał wtedy cały program, razem z trwającym nagraniem. */
+            override fun onRenderProcessGone(view: WebView, detail: android.webkit.RenderProcessGoneDetail): Boolean {
+                android.util.Log.w("PakerRecorder", "WebView renderer gone, crash=" + detail.didCrash())
+                (view.parent as? android.view.ViewGroup)?.removeView(view); view.destroy()
+                gone = true; if (visible) window.decorView.post { revive() }
+                return true
+            }
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
                 val u = request.url
                 if (u.host == HOST && u.path == "/uri") return serveUri(u.getQueryParameter("u"), request.requestHeaders["Range"] ?: request.requestHeaders["range"])
@@ -183,7 +191,14 @@ class MainActivity : Activity() {
         web.evaluateJavascript("Boolean(window.pakerBack&&window.pakerBack())") { done -> @Suppress("DEPRECATION") if (done != "true" && !isFinishing) super.onBackPressed() }
     }
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); if (intent.action == STOP) service(RecService.ACTION_STOP) }
-    override fun onStart() { super.onStart(); visible = true; getSystemService(android.app.NotificationManager::class.java).cancel(RecService.NID_DONE) }
+    private var gone = false
+    /** Okno od nowa: od razu, gdy je widać, a w tle dopiero po powrocie. Usługa działa przez cały czas. */
+    private fun revive() {
+        if (!gone || isFinishing || isDestroyed) return
+        gone = false; val now = android.os.SystemClock.elapsedRealtime(); val again = now - goneAt < 10_000; goneAt = now
+        if (again) finish() else recreate() // pada raz za razem: nie kręcimy się w kółko
+    }
+    override fun onStart() { super.onStart(); visible = true; if (gone) window.decorView.post { revive() }; getSystemService(android.app.NotificationManager::class.java).cancel(RecService.NID_DONE) }
     override fun onStop() { visible = false; super.onStop() }
     private fun service(action: String) { try { startService(Intent(this, RecService::class.java).setAction(action)) } catch (e: Exception) { /* usługa niedostępna */ } }
 

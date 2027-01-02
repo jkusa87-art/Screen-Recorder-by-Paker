@@ -213,6 +213,7 @@ jobs:
           adb shell pidof io.github.jkusa87art.recorder.pakersoft
           echo 'PASS: both packages remain installed; new activity launches.'
           bash android/test-nagranie.sh
+          bash android/test-silnik.sh io.github.jkusa87art.recorder.pakersoft io.github.jkusa87art.recorder.MainActivity
       - uses: actions/upload-artifact@v4
         with:
           name: recorder-android
